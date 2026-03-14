@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analytics | Alpha-Terminal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Syncopate:wght@400;700&display=swap');
+
+        :root {
+            --obsidian: #050505;
+            --emerald: #10B981;
+            --crimson: #EF4444;
+            --cyber-blue: #3B82F6;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--obsidian);
+            color: white;
+            overflow-x: hidden;
+        }
+
+        .font-syncopate { font-family: 'Syncopate', sans-serif; }
+
+        .mesh-gradient {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background:
+                radial-gradient(at 0% 0%, rgba(59, 130, 246, 0.1) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(16, 185, 129, 0.05) 0px, transparent 50%);
+            filter: blur(100px);
+        }
+
+        .glass {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .text-glow-blue { text-shadow: 0 0 10px rgba(59, 130, 246, 0.5); }
+        .text-glow-emerald { text-shadow: 0 0 10px rgba(16, 185, 129, 0.5); }
+
+        .chart-container {
+            position: relative;
+            height: 400px;
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+    <div class="mesh-gradient"></div>
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 glass border-b border-white/10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 bg-emerald-500 rounded-lg flex items-center justify-center">
+                        <i data-lucide="activity" class="text-black w-5 h-5"></i>
+                    </div>
+                    <span class="font-syncopate font-bold text-xl tracking-tighter">ALPHA<span class="text-emerald-500">-</span>TERMINAL</span>
+                </div>
+                <div class="hidden md:flex items-center space-x-8 text-sm font-medium text-gray-400">
+                    <a href="index.html" class="hover:text-white transition-colors">Market</a>
+                    <a href="watchlist.html" class="hover:text-white transition-colors">Watchlist</a>
+                    <a href="analytics.html" class="text-white transition-colors">Analytics</a>
+                    <a href="index.html#pricing" class="hover:text-white transition-colors">Pricing</a>
+                </div>
+                <div class="flex items-center gap-4">
+                    <button class="text-sm font-medium hover:text-white transition-colors">Login</button>
+                    <a href="#" class="glass px-5 py-2 rounded-full text-sm font-semibold border-emerald-500/30 bg-emerald-500/10 transition-all">
+                        Institutional Access
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="pt-24 pb-20 px-4 max-w-7xl mx-auto">
+        <header class="mb-12">
+            <h1 class="font-syncopate text-4xl font-bold mb-2">MARKET <span class="text-cyber-blue">ANALYTICS</span></h1>
+            <p class="text-gray-400">Deep technical analysis and real-time order flow.</p>
+        </header>
+
+        <div class="grid lg:grid-cols-3 gap-8">
+            <!-- Main Chart -->
+            <div class="lg:col-span-2 glass p-6 rounded-3xl border-white/10">
+                <div class="flex justify-between items-center mb-8">
+                    <div class="flex items-center gap-4">
+                        <div class="bg-cyber-blue/20 p-2 rounded-lg">
+                            <i data-lucide="line-chart" class="text-cyber-blue w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-xl">NIFTY 50 INDEX</h3>
+                            <p class="text-xs text-gray-500">Live technical view</p>
+                        </div>
+                    </div>
+                    <div class="flex gap-2">
+                        <button class="px-3 py-1 rounded bg-cyber-blue text-xs font-bold">1M</button>
+                        <button class="px-3 py-1 rounded bg-white/5 text-xs font-bold hover:bg-white/10 transition-colors">5M</button>
+                        <button class="px-3 py-1 rounded bg-white/5 text-xs font-bold hover:bg-white/10 transition-colors">1H</button>
+                        <button class="px-3 py-1 rounded bg-white/5 text-xs font-bold hover:bg-white/10 transition-colors">1D</button>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <canvas id="mainAnalyticsChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Indicators/Stats -->
+            <div class="space-y-6">
+                <div class="glass p-6 rounded-3xl border-white/10">
+                    <h4 class="font-syncopate text-xs font-bold text-gray-500 mb-6 uppercase tracking-widest">Technical Indicators</h4>
+                    <div class="space-y-6">
+                        <div>
+                            <div class="flex justify-between text-sm mb-2">
+                                <span class="text-gray-400">RSI (14)</span>
+                                <span class="text-emerald-400 font-bold" id="rsi-val">64.2</span>
+                            </div>
+                            <div class="w-full h-1.5 bg-white/5 rounded-full overflow-hidden">
+                                <div class="h-full bg-cyber-blue" style="width: 64%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-sm mb-2">
+                                <span class="text-gray-400">MACD</span>
+                                <span class="text-emerald-400 font-bold">Bullish</span>
+                            </div>
+                            <div class="flex gap-1 h-8 items-end">
+                                <div class="w-1 bg-emerald-500/50 h-4"></div>
+                                <div class="w-1 bg-emerald-500/50 h-6"></div>
+                                <div class="w-1 bg-emerald-500 h-8"></div>
+                                <div class="w-1 bg-emerald-500 h-5"></div>
+                                <div class="w-1 bg-emerald-500/30 h-3"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass p-6 rounded-3xl border-white/10">
+                    <h4 class="font-syncopate text-xs font-bold text-gray-500 mb-6 uppercase tracking-widest">Order Flow</h4>
+                    <div class="space-y-4">
+                        <div class="flex justify-between items-center">
+                            <span class="text-xs text-gray-400">BUY VOLUME</span>
+                            <span class="text-xs font-mono text-emerald-400">1.4M (62%)</span>
+                        </div>
+                        <div class="w-full h-2 flex rounded-full overflow-hidden">
+                            <div class="bg-emerald-500 h-full" style="width: 62%"></div>
+                            <div class="bg-crimson h-full" style="width: 38%"></div>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-xs text-gray-400">SELL VOLUME</span>
+                            <span class="text-xs font-mono text-crimson">0.8M (38%)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        lucide.createIcons();
+
+        const ctx = document.getElementById('mainAnalyticsChart').getContext('2d');
+        let data = Array.from({length: 40}, () => 22000 + Math.random() * 500);
+
+        const mainChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: Array.from({length: 40}, (_, i) => i),
+                datasets: [{
+                    label: 'NIFTY 50',
+                    data: data,
+                    borderColor: '#3B82F6',
+                    borderWidth: 2,
+                    pointRadius: 0,
+                    tension: 0.3,
+                    fill: true,
+                    backgroundColor: (context) => {
+                        const gradient = context.chart.ctx.createLinearGradient(0, 0, 0, 400);
+                        gradient.addColorStop(0, 'rgba(59, 130, 246, 0.1)');
+                        gradient.addColorStop(1, 'rgba(59, 130, 246, 0)');
+                        return gradient;
+                    },
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { display: false } },
+                    y: { grid: { color: 'rgba(255,255,255,0.05)' }, position: 'right', ticks: { color: '#666' } }
+                }
+            }
+        });
+
+        function simulate() {
+            const last = data[data.length - 1];
+            const next = last + (Math.random() - 0.48) * 50;
+            data.shift();
+            data.push(next);
+            mainChart.update('none');
+
+            document.getElementById('rsi-val').innerText = (40 + Math.random() * 40).toFixed(1);
+        }
+
+        setInterval(simulate, 1000);
+    </script>
+</body>
+</html>

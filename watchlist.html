@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Watchlist | Alpha-Terminal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Syncopate:wght@400;700&display=swap');
+
+        :root {
+            --obsidian: #050505;
+            --emerald: #10B981;
+            --crimson: #EF4444;
+            --cyber-blue: #3B82F6;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--obsidian);
+            color: white;
+            overflow-x: hidden;
+        }
+
+        .font-syncopate { font-family: 'Syncopate', sans-serif; }
+
+        .mesh-gradient {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background:
+                radial-gradient(at 0% 0%, rgba(16, 185, 129, 0.08) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(59, 130, 246, 0.1) 0px, transparent 50%);
+            filter: blur(100px);
+        }
+
+        .glass {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .table-row-hover:hover {
+            background: rgba(255, 255, 255, 0.02);
+            transition: background 0.2s ease;
+        }
+
+        .text-glow-emerald { text-shadow: 0 0 8px rgba(16, 185, 129, 0.4); }
+        .text-glow-crimson { text-shadow: 0 0 8px rgba(239, 68, 68, 0.4); }
+    </style>
+</head>
+<body>
+    <div class="mesh-gradient"></div>
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 glass border-b border-white/10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 bg-emerald-500 rounded-lg flex items-center justify-center">
+                        <i data-lucide="activity" class="text-black w-5 h-5"></i>
+                    </div>
+                    <span class="font-syncopate font-bold text-xl tracking-tighter">ALPHA<span class="text-emerald-500">-</span>TERMINAL</span>
+                </div>
+                <div class="hidden md:flex items-center space-x-8 text-sm font-medium text-gray-400">
+                    <a href="index.html" class="hover:text-white transition-colors">Market</a>
+                    <a href="watchlist.html" class="text-white transition-colors">Watchlist</a>
+                    <a href="analytics.html" class="hover:text-white transition-colors">Analytics</a>
+                    <a href="index.html#pricing" class="hover:text-white transition-colors">Pricing</a>
+                </div>
+                <div class="flex items-center gap-4">
+                    <button class="text-sm font-medium hover:text-white transition-colors">Login</button>
+                    <a href="#" class="glass px-5 py-2 rounded-full text-sm font-semibold border-emerald-500/30 hover:bg-emerald-500/10 transition-all">
+                        Create Alert
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="pt-24 pb-20 px-4 max-w-7xl mx-auto">
+        <header class="flex justify-between items-end mb-12">
+            <div>
+                <h1 class="font-syncopate text-4xl font-bold mb-2">SMART <span class="text-emerald-500">WATCHLIST</span></h1>
+                <p class="text-gray-400">Institutional grade data monitoring with zero latency.</p>
+            </div>
+            <div class="flex gap-4">
+                <div class="glass flex items-center px-4 py-2 rounded-xl border-white/5">
+                    <i data-lucide="search" class="w-4 h-4 text-gray-500 mr-2"></i>
+                    <input type="text" placeholder="Search stocks..." class="bg-transparent border-none outline-none text-sm w-48">
+                </div>
+                <button class="bg-emerald-500 text-black px-6 py-2 rounded-xl font-bold text-sm hover:bg-emerald-400 transition-all">
+                    + Add Asset
+                </button>
+            </div>
+        </header>
+
+        <div class="glass rounded-[32px] border-white/10 overflow-hidden">
+            <table class="w-full text-left">
+                <thead class="bg-white/5 border-b border-white/10">
+                    <tr>
+                        <th class="px-8 py-5 text-xs font-bold text-gray-500 uppercase tracking-widest">Symbol</th>
+                        <th class="px-8 py-5 text-xs font-bold text-gray-500 uppercase tracking-widest text-right">Price</th>
+                        <th class="px-8 py-5 text-xs font-bold text-gray-500 uppercase tracking-widest text-right">24h Change</th>
+                        <th class="px-8 py-5 text-xs font-bold text-gray-500 uppercase tracking-widest text-right">Volume</th>
+                        <th class="px-8 py-5 text-xs font-bold text-gray-500 uppercase tracking-widest text-right">Market Cap</th>
+                        <th class="px-8 py-5 text-xs font-bold text-gray-500 uppercase tracking-widest text-center">Action</th>
+                    </tr>
+                </thead>
+                <tbody id="watchlist-body">
+                    <!-- Dynamic rows here -->
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <script>
+        lucide.createIcons();
+
+        const stocks = [
+            { symbol: 'RELIANCE', name: 'Reliance Industries', price: 2945.30, change: 1.45, volume: '4.2M', cap: '19.8T' },
+            { symbol: 'TCS', name: 'Tata Consultancy', price: 3892.40, change: 2.10, volume: '2.1M', cap: '14.2T' },
+            { symbol: 'HDFC BANK', name: 'HDFC Bank Ltd', price: 1532.15, change: -0.82, volume: '12.8M', cap: '11.6T' },
+            { symbol: 'INFY', name: 'Infosys Ltd', price: 1420.50, change: 0.45, volume: '5.6M', cap: '5.8T' },
+            { symbol: 'ICICI BANK', name: 'ICICI Bank Ltd', price: 1085.20, change: 1.20, volume: '8.4M', cap: '7.6T' },
+            { symbol: 'BHARTIARTL', name: 'Bharti Airtel', price: 1210.00, change: -0.30, volume: '3.2M', cap: '6.8T' },
+            { symbol: 'SBI', name: 'State Bank of India', price: 765.40, change: 0.85, volume: '15.4M', cap: '6.7T' },
+            { symbol: 'WIPRO', name: 'Wipro Limited', price: 485.10, change: -1.40, volume: '4.8M', cap: '2.5T' },
+            { symbol: 'ADANIENT', name: 'Adani Enterprises', price: 3120.00, change: 2.45, volume: '1.2M', cap: '3.5T' },
+            { symbol: 'ITC', name: 'ITC Limited', price: 425.30, change: 0.15, volume: '10.2M', cap: '5.2T' }
+        ];
+
+        function renderWatchlist() {
+            const body = document.getElementById('watchlist-body');
+            body.innerHTML = stocks.map((stock, index) => `
+                <tr class="table-row-hover border-b border-white/5" id="stock-${index}">
+                    <td class="px-8 py-6">
+                        <div class="flex items-center gap-3">
+                            <div class="w-8 h-8 rounded bg-white/5 flex items-center justify-center text-[10px] font-bold text-gray-400">
+                                ${stock.symbol.charAt(0)}
+                            </div>
+                            <div>
+                                <p class="font-bold text-sm">${stock.symbol}</p>
+                                <p class="text-[10px] text-gray-500">${stock.name}</p>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="px-8 py-6 text-right font-mono font-bold text-sm price-cell">
+                        ₹${stock.price.toLocaleString('en-IN', {minimumFractionDigits: 2})}
+                    </td>
+                    <td class="px-8 py-6 text-right font-bold text-sm change-cell ${stock.change >= 0 ? 'text-emerald-500' : 'text-crimson'}">
+                        ${stock.change > 0 ? '+' : ''}${stock.change.toFixed(2)}%
+                    </td>
+                    <td class="px-8 py-6 text-right text-xs text-gray-400 font-mono">
+                        ${stock.volume}
+                    </td>
+                    <td class="px-8 py-6 text-right text-xs text-gray-400 font-mono">
+                        ${stock.cap}
+                    </td>
+                    <td class="px-8 py-6 text-center">
+                        <button class="text-gray-500 hover:text-emerald-500 transition-colors">
+                            <i data-lucide="bell" class="w-4 h-4"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function simulate() {
+            stocks.forEach((stock, index) => {
+                const row = document.getElementById(`stock-${index}`);
+                const priceCell = row.querySelector('.price-cell');
+                const changeCell = row.querySelector('.change-cell');
+
+                const movement = (Math.random() - 0.48) * (stock.price * 0.001);
+                stock.price += movement;
+                stock.change += (movement / stock.price) * 100;
+
+                priceCell.innerText = `₹${stock.price.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+                changeCell.innerText = `${stock.change > 0 ? '+' : ''}${stock.change.toFixed(2)}%`;
+
+                if (movement > 0) {
+                    priceCell.className = 'px-8 py-6 text-right font-mono font-bold text-sm price-cell text-glow-emerald text-emerald-400';
+                    setTimeout(() => priceCell.classList.remove('text-glow-emerald', 'text-emerald-400'), 500);
+                } else {
+                    priceCell.className = 'px-8 py-6 text-right font-mono font-bold text-sm price-cell text-glow-crimson text-crimson';
+                    setTimeout(() => priceCell.classList.remove('text-glow-crimson', 'text-crimson'), 500);
+                }
+
+                changeCell.className = `px-8 py-6 text-right font-bold text-sm change-cell ${stock.change >= 0 ? 'text-emerald-500' : 'text-crimson'}`;
+            });
+        }
+
+        renderWatchlist();
+        setInterval(simulate, 1500);
+    </script>
+</body>
+</html>
