@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Watchlist | Alpha-Terminal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Syncopate:wght@400;700&display=swap');
+
+        :root {
+            --obsidian: #050505;
+            --emerald: #10B981;
+            --crimson: #EF4444;
+            --cyber-blue: #3B82F6;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--obsidian);
+            color: white;
+            overflow-x: hidden;
+        }
+
+        .font-syncopate { font-family: 'Syncopate', sans-serif; }
+
+        .mesh-gradient {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background:
+                radial-gradient(circle at 10% 20%, rgba(59, 130, 246, 0.08) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(16, 185, 129, 0.05) 0%, transparent 40%),
+                radial-gradient(circle at 50% 50%, rgba(5, 5, 5, 1) 0%, rgba(5, 5, 5, 1) 100%);
+            background-size: 200% 200%;
+            animation: mesh-shift 25s ease-in-out infinite alternate;
+        }
+
+        @keyframes mesh-shift {
+            0% { background-position: 0% 0%; }
+            100% { background-position: 100% 100%; }
+        }
+
+        .liquid-glass {
+            background: rgba(255, 255, 255, 0.02);
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .nav-link-active {
+            color: white;
+            position: relative;
+        }
+        .nav-link-active::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: var(--cyber-blue);
+            box-shadow: 0 0 10px var(--cyber-blue);
+        }
+
+        .price-up { color: var(--emerald); }
+        .price-down { color: var(--crimson); }
+
+        .table-row-hover:hover {
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: var(--obsidian); }
+        ::-webkit-scrollbar-thumb { background: #222; border-radius: 10px; }
+
+        input:focus {
+            outline: none;
+            border-color: var(--cyber-blue);
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.2);
+        }
+    </style>
+</head>
+<body class="pt-32">
+    <div class="mesh-gradient"></div>
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 liquid-glass border-b border-white/5">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <div class="flex items-center gap-3">
+                    <a href="index.html" class="w-10 h-10 bg-emerald-500 rounded-xl flex items-center justify-center shadow-[0_0_20px_rgba(16,185,129,0.4)]">
+                        <i data-lucide="zap" class="text-black w-6 h-6 fill-current"></i>
+                    </a>
+                    <span class="font-syncopate font-bold text-2xl tracking-tighter">ALPHA<span class="text-emerald-500">_</span>TERMINAL</span>
+                </div>
+                <div class="hidden md:flex items-center space-x-10 text-xs font-bold tracking-widest uppercase">
+                    <a href="index.html" class="text-gray-500 hover:text-white transition-colors">Home</a>
+                    <a href="index.html#market" class="text-gray-500 hover:text-white transition-colors">Market</a>
+                    <a href="watchlist.html" class="nav-link-active hover:text-white transition-colors">Watchlist</a>
+                    <a href="analytics.html" class="text-gray-500 hover:text-white transition-colors">Analytics</a>
+                </div>
+                <div class="flex items-center gap-6">
+                    <button class="text-xs font-bold tracking-widest uppercase text-gray-400 hover:text-white transition-colors">Auth</button>
+                    <a href="analytics.html" class="bg-white text-black px-6 py-2.5 rounded-full text-xs font-black tracking-widest uppercase hover:bg-emerald-500 hover:text-black transition-all shadow-[0_0_20px_rgba(255,255,255,0.2)]">
+                        Live Terminal
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20">
+        <!-- Header -->
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-end gap-8 mb-12">
+            <div>
+                <h1 class="font-syncopate text-4xl font-bold tracking-tighter uppercase mb-4">WATCHLIST <span class="text-emerald-500">Alpha</span></h1>
+                <p class="text-gray-500 font-medium">Tracking 8 Priority Assets • Market Status: <span class="text-emerald-500">OPEN</span></p>
+            </div>
+            <div class="w-full md:w-96 relative">
+                <i data-lucide="search" class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 w-4 h-4"></i>
+                <input type="text" placeholder="SEARCH INSTRUMENTS..." class="w-full bg-white/5 border border-white/10 rounded-xl py-4 pl-12 pr-4 text-[10px] font-black tracking-widest uppercase transition-all">
+            </div>
+        </div>
+
+        <!-- Watchlist Stats -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-6 mb-12">
+            <div class="liquid-glass p-6 rounded-2xl">
+                <p class="text-[10px] font-black tracking-widest text-gray-500 uppercase mb-2">Total Value</p>
+                <p class="text-2xl font-bold tracking-tighter">₹14,52,430</p>
+            </div>
+            <div class="liquid-glass p-6 rounded-2xl">
+                <p class="text-[10px] font-black tracking-widest text-gray-500 uppercase mb-2">Day Return</p>
+                <p class="text-2xl font-bold tracking-tighter text-emerald-500">+₹18,240</p>
+            </div>
+            <div class="liquid-glass p-6 rounded-2xl">
+                <p class="text-[10px] font-black tracking-widest text-gray-500 uppercase mb-2">Top Gainer</p>
+                <p class="text-2xl font-bold tracking-tighter">TCS</p>
+            </div>
+            <div class="liquid-glass p-6 rounded-2xl">
+                <p class="text-[10px] font-black tracking-widest text-gray-500 uppercase mb-2">Volatility</p>
+                <p class="text-2xl font-bold tracking-tighter text-cyber-blue">Low</p>
+            </div>
+        </div>
+
+        <!-- Main Table -->
+        <div class="liquid-glass rounded-[2.5rem] border-white/5 overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left">
+                    <thead>
+                        <tr class="border-b border-white/5">
+                            <th class="px-8 py-6 text-[10px] font-black tracking-widest text-gray-500 uppercase">Symbol</th>
+                            <th class="px-8 py-6 text-[10px] font-black tracking-widest text-gray-500 uppercase">Last Price</th>
+                            <th class="px-8 py-6 text-[10px] font-black tracking-widest text-gray-500 uppercase">Change</th>
+                            <th class="px-8 py-6 text-[10px] font-black tracking-widest text-gray-500 uppercase">Change %</th>
+                            <th class="px-8 py-6 text-[10px] font-black tracking-widest text-gray-500 uppercase">7D Trend</th>
+                            <th class="px-8 py-6 text-[10px] font-black tracking-widest text-gray-500 uppercase">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="watchlist-body">
+                        <!-- RELIANCE -->
+                        <tr class="table-row-hover transition-colors border-b border-white/[0.02]">
+                            <td class="px-8 py-6">
+                                <div class="flex items-center gap-4">
+                                    <div class="w-10 h-10 rounded-xl bg-cyber-blue/10 flex items-center justify-center text-cyber-blue font-bold text-xs">R</div>
+                                    <div>
+                                        <p class="font-bold text-sm">RELIANCE</p>
+                                        <p class="text-[10px] text-gray-500 font-bold tracking-widest uppercase">Energy</p>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="px-8 py-6">
+                                <p class="price-cell font-bold tabular-nums">₹2,945.30</p>
+                            </td>
+                            <td class="px-8 py-6">
+                                <p class="change-val font-bold tabular-nums text-emerald-500">+42.15</p>
+                            </td>
+                            <td class="px-8 py-6">
+                                <div class="px-3 py-1 rounded-md bg-emerald-500/10 text-emerald-500 text-[10px] font-bold w-fit">+1.45%</div>
+                            </td>
+                            <td class="px-8 py-6">
+                                <div class="h-8 w-24">
+                                    <canvas class="sparkline" data-color="#10B981"></canvas>
+                                </div>
+                            </td>
+                            <td class="px-8 py-6">
+                                <div class="flex gap-4">
+                                    <i data-lucide="trending-up" class="w-4 h-4 text-gray-500 cursor-pointer hover:text-white transition-colors"></i>
+                                    <i data-lucide="trash-2" class="w-4 h-4 text-gray-500 cursor-pointer hover:text-crimson transition-colors"></i>
+                                </div>
+                            </td>
+                        </tr>
+
+                        <!-- HDFC BANK -->
+                        <tr class="table-row-hover transition-colors border-b border-white/[0.02]">
+                            <td class="px-8 py-6">
+                                <div class="flex items-center gap-4">
+                                    <div class="w-10 h-10 rounded-xl bg-crimson/10 flex items-center justify-center text-crimson font-bold text-xs">H</div>
+                                    <div>
+                                        <p class="font-bold text-sm">HDFC BANK</p>
+                                        <p class="text-[10px] text-gray-500 font-bold tracking-widest uppercase">Finance</p>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="px-8 py-6">
+                                <p class="price-cell font-bold tabular-nums">₹1,532.15</p>
+                            </td>
+                            <td class="px-8 py-6">
+                                <p class="change-val font-bold tabular-nums text-crimson">-12.60</p>
+                            </td>
+                            <td class="px-8 py-6">
+                                <div class="px-3 py-1 rounded-md bg-crimson/10 text-crimson text-[10px] font-bold w-fit">-0.82%</div>
+                            </td>
+                            <td class="px-8 py-6">
+                                <div class="h-8 w-24">
+                                    <canvas class="sparkline" data-color="#EF4444"></canvas>
+                                </div>
+                            </td>
+                            <td class="px-8 py-6">
+                                <div class="flex gap-4">
+                                    <i data-lucide="trending-up" class="w-4 h-4 text-gray-500 cursor-pointer hover:text-white transition-colors"></i>
+                                    <i data-lucide="trash-2" class="w-4 h-4 text-gray-500 cursor-pointer hover:text-crimson transition-colors"></i>
+                                </div>
+                            </td>
+                        </tr>
+
+                        <!-- TCS -->
+                        <tr class="table-row-hover transition-colors border-b border-white/[0.02]">
+                            <td class="px-8 py-6">
+                                <div class="flex items-center gap-4">
+                                    <div class="w-10 h-10 rounded-xl bg-emerald-500/10 flex items-center justify-center text-emerald-500 font-bold text-xs">T</div>
+                                    <div>
+                                        <p class="font-bold text-sm">TCS</p>
+                                        <p class="text-[10px] text-gray-500 font-bold tracking-widest uppercase">Tech</p>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="px-8 py-6">
+                                <p class="price-cell font-bold tabular-nums">₹3,892.40</p>
+                            </td>
+                            <td class="px-8 py-6">
+                                <p class="change-val font-bold tabular-nums text-emerald-500">+80.10</p>
+                            </td>
+                            <td class="px-8 py-6">
+                                <div class="px-3 py-1 rounded-md bg-emerald-500/10 text-emerald-500 text-[10px] font-bold w-fit">+2.10%</div>
+                            </td>
+                            <td class="px-8 py-6">
+                                <div class="h-8 w-24">
+                                    <canvas class="sparkline" data-color="#10B981"></canvas>
+                                </div>
+                            </td>
+                            <td class="px-8 py-6">
+                                <div class="flex gap-4">
+                                    <i data-lucide="trending-up" class="w-4 h-4 text-gray-500 cursor-pointer hover:text-white transition-colors"></i>
+                                    <i data-lucide="trash-2" class="w-4 h-4 text-gray-500 cursor-pointer hover:text-crimson transition-colors"></i>
+                                </div>
+                            </td>
+                        </tr>
+
+                        <!-- INFY -->
+                        <tr class="table-row-hover transition-colors border-b border-white/[0.02]">
+                            <td class="px-8 py-6">
+                                <div class="flex items-center gap-4">
+                                    <div class="w-10 h-10 rounded-xl bg-cyber-blue/10 flex items-center justify-center text-cyber-blue font-bold text-xs">I</div>
+                                    <div>
+                                        <p class="font-bold text-sm">INFY</p>
+                                        <p class="text-[10px] text-gray-500 font-bold tracking-widest uppercase">Tech</p>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="px-8 py-6">
+                                <p class="price-cell font-bold tabular-nums">₹1,420.55</p>
+                            </td>
+                            <td class="px-8 py-6">
+                                <p class="change-val font-bold tabular-nums text-emerald-500">+5.40</p>
+                            </td>
+                            <td class="px-8 py-6">
+                                <div class="px-3 py-1 rounded-md bg-emerald-500/10 text-emerald-500 text-[10px] font-bold w-fit">+0.38%</div>
+                            </td>
+                            <td class="px-8 py-6">
+                                <div class="h-8 w-24">
+                                    <canvas class="sparkline" data-color="#10B981"></canvas>
+                                </div>
+                            </td>
+                            <td class="px-8 py-6">
+                                <div class="flex gap-4">
+                                    <i data-lucide="trending-up" class="w-4 h-4 text-gray-500 cursor-pointer hover:text-white transition-colors"></i>
+                                    <i data-lucide="trash-2" class="w-4 h-4 text-gray-500 cursor-pointer hover:text-crimson transition-colors"></i>
+                                </div>
+                            </td>
+                        </tr>
+
+                        <!-- ICICI BANK -->
+                        <tr class="table-row-hover transition-colors border-b border-white/[0.02]">
+                            <td class="px-8 py-6">
+                                <div class="flex items-center gap-4">
+                                    <div class="w-10 h-10 rounded-xl bg-cyber-blue/10 flex items-center justify-center text-cyber-blue font-bold text-xs">C</div>
+                                    <div>
+                                        <p class="font-bold text-sm">ICICI BANK</p>
+                                        <p class="text-[10px] text-gray-500 font-bold tracking-widest uppercase">Finance</p>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="px-8 py-6">
+                                <p class="price-cell font-bold tabular-nums">₹1,085.20</p>
+                            </td>
+                            <td class="px-8 py-6">
+                                <p class="change-val font-bold tabular-nums text-crimson">-3.45</p>
+                            </td>
+                            <td class="px-8 py-6">
+                                <div class="px-3 py-1 rounded-md bg-crimson/10 text-crimson text-[10px] font-bold w-fit">-0.32%</div>
+                            </td>
+                            <td class="px-8 py-6">
+                                <div class="h-8 w-24">
+                                    <canvas class="sparkline" data-color="#EF4444"></canvas>
+                                </div>
+                            </td>
+                            <td class="px-8 py-6">
+                                <div class="flex gap-4">
+                                    <i data-lucide="trending-up" class="w-4 h-4 text-gray-500 cursor-pointer hover:text-white transition-colors"></i>
+                                    <i data-lucide="trash-2" class="w-4 h-4 text-gray-500 cursor-pointer hover:text-crimson transition-colors"></i>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="p-8 border-t border-white/5 bg-white/[0.01]">
+                <button class="flex items-center gap-3 text-[10px] font-black tracking-widest uppercase text-gray-500 hover:text-white transition-colors">
+                    <i data-lucide="plus-circle" class="w-4 h-4"></i> Add instrument to watchlist
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        lucide.createIcons();
+
+        // Sparkline Initialization
+        function initSparklines() {
+            document.querySelectorAll('.sparkline').forEach(canvas => {
+                const color = canvas.dataset.color;
+                const ctx = canvas.getContext('2d');
+                new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: Array.from({length: 10}, (_, i) => i),
+                        datasets: [{
+                            data: Array.from({length: 10}, () => Math.random() * 100),
+                            borderColor: color,
+                            borderWidth: 1.5,
+                            pointRadius: 0,
+                            tension: 0.4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: { x: { display: false }, y: { display: false } }
+                    }
+                });
+            });
+        }
+
+        initSparklines();
+
+        // Live Simulation
+        function updateWatchlist() {
+            document.querySelectorAll('#watchlist-body tr').forEach(row => {
+                const priceEl = row.querySelector('.price-cell');
+                const changeEl = row.querySelector('.change-val');
+                const pctEl = row.querySelector('.px-3.py-1.rounded-md');
+
+                const currentPrice = parseFloat(priceEl.innerText.replace('₹', '').replace(/,/g, ''));
+                const move = (Math.random() - 0.49) * (currentPrice * 0.001);
+                const newPrice = currentPrice + move;
+
+                priceEl.innerText = '₹' + newPrice.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+
+                // Update change (simulated)
+                const currentChange = parseFloat(changeEl.innerText);
+                const newChange = currentChange + move;
+                changeEl.innerText = (newChange > 0 ? '+' : '') + newChange.toFixed(2);
+
+                // Update pct
+                const basePriceMap = {
+                    'RELIANCE': 2903.15,
+                    'HDFC BANK': 1544.75,
+                    'TCS': 3812.30,
+                    'INFY': 1415.15,
+                    'ICICI BANK': 1088.65
+                };
+                const symbol = row.querySelector('.font-bold.text-sm').innerText;
+                const base = basePriceMap[symbol] || currentPrice;
+                const pct = ((newPrice - base) / base) * 100;
+                pctEl.innerText = (pct > 0 ? '+' : '') + pct.toFixed(2) + '%';
+
+                if (pct > 0) {
+                    changeEl.classList.add('text-emerald-500');
+                    changeEl.classList.remove('text-crimson');
+                    pctEl.classList.add('bg-emerald-500/10', 'text-emerald-500');
+                    pctEl.classList.remove('bg-crimson/10', 'text-crimson');
+                } else {
+                    changeEl.classList.add('text-crimson');
+                    changeEl.classList.remove('text-emerald-500');
+                    pctEl.classList.add('bg-crimson/10', 'text-crimson');
+                    pctEl.classList.remove('bg-emerald-500/10', 'text-emerald-500');
+                }
+            });
+        }
+
+        setInterval(updateWatchlist, 1500);
+    </script>
+</body>
+</html>

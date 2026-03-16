@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analytics | Alpha-Terminal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Syncopate:wght@400;700&display=swap');
+
+        :root {
+            --obsidian: #050505;
+            --emerald: #10B981;
+            --crimson: #EF4444;
+            --cyber-blue: #3B82F6;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--obsidian);
+            color: white;
+            overflow-x: hidden;
+        }
+
+        .font-syncopate { font-family: 'Syncopate', sans-serif; }
+
+        .mesh-gradient {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background:
+                radial-gradient(circle at 80% 20%, rgba(59, 130, 246, 0.1) 0%, transparent 40%),
+                radial-gradient(circle at 20% 80%, rgba(16, 185, 129, 0.05) 0%, transparent 40%),
+                radial-gradient(circle at 50% 50%, rgba(5, 5, 5, 1) 0%, rgba(5, 5, 5, 1) 100%);
+            background-size: 200% 200%;
+            animation: mesh-shift 20s ease-in-out infinite alternate;
+        }
+
+        @keyframes mesh-shift {
+            0% { background-position: 0% 0%; }
+            100% { background-position: 100% 100%; }
+        }
+
+        .liquid-glass {
+            background: rgba(255, 255, 255, 0.02);
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .nav-link-active {
+            color: white;
+            position: relative;
+        }
+        .nav-link-active::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: var(--cyber-blue);
+            box-shadow: 0 0 10px var(--cyber-blue);
+        }
+
+        .signal-row {
+            border-left: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+        .signal-buy { border-left-color: var(--emerald); background: rgba(16, 185, 129, 0.05); }
+        .signal-sell { border-left-color: var(--crimson); background: rgba(239, 68, 68, 0.05); }
+
+        .price-up { color: var(--emerald); }
+        .price-down { color: var(--crimson); }
+
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: var(--obsidian); }
+        ::-webkit-scrollbar-thumb { background: #222; border-radius: 10px; }
+    </style>
+</head>
+<body class="pt-32">
+    <div class="mesh-gradient"></div>
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 liquid-glass border-b border-white/5">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <div class="flex items-center gap-3">
+                    <a href="index.html" class="w-10 h-10 bg-emerald-500 rounded-xl flex items-center justify-center shadow-[0_0_20px_rgba(16,185,129,0.4)]">
+                        <i data-lucide="zap" class="text-black w-6 h-6 fill-current"></i>
+                    </a>
+                    <span class="font-syncopate font-bold text-2xl tracking-tighter">ALPHA<span class="text-emerald-500">_</span>TERMINAL</span>
+                </div>
+                <div class="hidden md:flex items-center space-x-10 text-xs font-bold tracking-widest uppercase">
+                    <a href="index.html" class="text-gray-500 hover:text-white transition-colors">Home</a>
+                    <a href="index.html#market" class="text-gray-500 hover:text-white transition-colors">Market</a>
+                    <a href="watchlist.html" class="text-gray-500 hover:text-white transition-colors">Watchlist</a>
+                    <a href="analytics.html" class="nav-link-active hover:text-white transition-colors">Analytics</a>
+                </div>
+                <div class="flex items-center gap-6">
+                    <button class="text-xs font-bold tracking-widest uppercase text-gray-400 hover:text-white transition-colors">Auth</button>
+                    <a href="analytics.html" class="bg-white text-black px-6 py-2.5 rounded-full text-xs font-black tracking-widest uppercase hover:bg-emerald-500 hover:text-black transition-all shadow-[0_0_20px_rgba(255,255,255,0.2)]">
+                        Live Terminal
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 pb-20">
+        <!-- Header Info -->
+        <div class="flex flex-wrap justify-between items-end gap-8 mb-12">
+            <div>
+                <div class="flex items-center gap-4 mb-4">
+                    <h1 class="font-syncopate text-4xl font-bold tracking-tighter uppercase">NIFTY 50 <span class="text-cyber-blue">Terminal</span></h1>
+                    <div class="px-3 py-1 rounded-md bg-emerald-500/10 border border-emerald-500/20 text-emerald-500 text-[10px] font-black uppercase tracking-widest">Live Connection</div>
+                </div>
+                <div class="flex items-baseline gap-6">
+                    <span id="main-price" class="text-5xl font-bold tracking-tighter tabular-nums">22,453.15</span>
+                    <span id="main-change" class="text-emerald-500 font-bold text-lg tabular-nums">+1.24% (+278.40)</span>
+                </div>
+            </div>
+            <div class="flex gap-4">
+                <div class="liquid-glass px-6 py-4 rounded-2xl border-white/5">
+                    <p class="text-[10px] font-black tracking-widest text-gray-500 uppercase mb-2">Volume (24h)</p>
+                    <p class="text-xl font-bold tabular-nums">1.2B</p>
+                </div>
+                <div class="liquid-glass px-6 py-4 rounded-2xl border-white/5">
+                    <p class="text-[10px] font-black tracking-widest text-gray-500 uppercase mb-2">Day High</p>
+                    <p class="text-xl font-bold tabular-nums text-emerald-500">22,510.40</p>
+                </div>
+                <div class="liquid-glass px-6 py-4 rounded-2xl border-white/5">
+                    <p class="text-[10px] font-black tracking-widest text-gray-500 uppercase mb-2">Day Low</p>
+                    <p class="text-xl font-bold tabular-nums text-crimson">22,380.15</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Terminal Grid -->
+        <div class="grid lg:grid-cols-4 gap-8">
+            <!-- Left: Chart & Indicators -->
+            <div class="lg:col-span-3 space-y-8">
+                <!-- Main Chart -->
+                <div class="liquid-glass p-8 rounded-[2.5rem] border-white/5 h-[600px] relative">
+                    <div class="flex justify-between items-center mb-8">
+                        <div class="flex gap-4">
+                            <button class="px-4 py-2 rounded-lg bg-cyber-blue/10 border border-cyber-blue/20 text-cyber-blue text-[10px] font-bold uppercase tracking-widest">1M</button>
+                            <button class="px-4 py-2 rounded-lg hover:bg-white/5 text-gray-500 text-[10px] font-bold uppercase tracking-widest">5M</button>
+                            <button class="px-4 py-2 rounded-lg hover:bg-white/5 text-gray-500 text-[10px] font-bold uppercase tracking-widest">15M</button>
+                            <button class="px-4 py-2 rounded-lg hover:bg-white/5 text-gray-500 text-[10px] font-bold uppercase tracking-widest">1H</button>
+                        </div>
+                        <div class="flex gap-3">
+                            <i data-lucide="settings-2" class="w-5 h-5 text-gray-500 cursor-pointer hover:text-white"></i>
+                            <i data-lucide="maximize" class="w-5 h-5 text-gray-500 cursor-pointer hover:text-white"></i>
+                        </div>
+                    </div>
+                    <div class="absolute inset-0 pt-32 pb-12 px-8">
+                        <canvas id="mainChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Technical Indicator Grid -->
+                <div class="grid md:grid-cols-3 gap-8">
+                    <div class="liquid-glass p-6 rounded-3xl border-white/5">
+                        <div class="flex justify-between items-center mb-6">
+                            <p class="text-[10px] font-black tracking-widest text-gray-500 uppercase">RSI (14)</p>
+                            <span class="text-emerald-500 text-[10px] font-bold">Neutral</span>
+                        </div>
+                        <div class="h-2 bg-white/5 rounded-full mb-4 relative overflow-hidden">
+                            <div id="rsi-bar" class="absolute top-0 left-0 h-full bg-cyber-blue w-[64%]"></div>
+                            <div class="absolute top-0 left-[30%] h-full w-[40%] border-x border-white/10"></div>
+                        </div>
+                        <div class="flex justify-between items-end">
+                            <p id="rsi-val" class="text-3xl font-bold tabular-nums">64.20</p>
+                            <div class="h-8 w-24">
+                                <canvas id="rsiSparkline"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="liquid-glass p-6 rounded-3xl border-white/5">
+                        <div class="flex justify-between items-center mb-6">
+                            <p class="text-[10px] font-black tracking-widest text-gray-500 uppercase">MACD</p>
+                            <span class="text-emerald-500 text-[10px] font-bold">Bullish Crossover</span>
+                        </div>
+                        <div class="flex items-center gap-4 h-8 mb-4">
+                            <div class="flex-1 bg-emerald-500/20 h-4 rounded-sm"></div>
+                            <div class="flex-1 bg-emerald-500/40 h-8 rounded-sm"></div>
+                            <div class="flex-1 bg-emerald-500/30 h-6 rounded-sm"></div>
+                            <div class="flex-1 bg-crimson/20 h-2 rounded-sm"></div>
+                            <div class="flex-1 bg-emerald-500/10 h-1 rounded-sm"></div>
+                        </div>
+                        <div class="flex justify-between items-end">
+                            <p class="text-3xl font-bold tabular-nums">12.45</p>
+                            <p class="text-[10px] font-bold text-gray-500 tabular-nums">Signal: 10.12</p>
+                        </div>
+                    </div>
+
+                    <div class="liquid-glass p-6 rounded-3xl border-white/5">
+                        <div class="flex justify-between items-center mb-6">
+                            <p class="text-[10px] font-black tracking-widest text-gray-500 uppercase">Volatility (ATR)</p>
+                            <span class="text-gray-500 text-[10px] font-bold">Low</span>
+                        </div>
+                        <div class="flex items-center gap-1 h-8 mb-4">
+                            <div class="flex-1 bg-cyber-blue/20 h-1/2 rounded-full"></div>
+                            <div class="flex-1 bg-cyber-blue/20 h-2/3 rounded-full"></div>
+                            <div class="flex-1 bg-cyber-blue/20 h-1/2 rounded-full"></div>
+                            <div class="flex-1 bg-cyber-blue/20 h-1/3 rounded-full"></div>
+                            <div class="flex-1 bg-cyber-blue/40 h-3/4 rounded-full"></div>
+                        </div>
+                        <div class="flex justify-between items-end">
+                            <p class="text-3xl font-bold tabular-nums">42.10</p>
+                            <p class="text-emerald-500 text-[10px] font-black uppercase">Stable</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Signals & Order Flow -->
+            <div class="space-y-8">
+                <!-- Market Sentiment Gauge -->
+                <div class="liquid-glass p-8 rounded-[2.5rem] border-white/5 text-center">
+                    <p class="text-[10px] font-black tracking-widest text-gray-500 uppercase mb-8">Market Sentiment</p>
+                    <div class="relative w-48 h-24 mx-auto mb-6">
+                        <div class="absolute inset-0 border-[16px] border-white/5 rounded-t-full"></div>
+                        <div id="sentiment-gauge" class="absolute inset-0 border-[16px] border-emerald-500 rounded-t-full" style="clip-path: polygon(0 0, 75% 0, 75% 100%, 0 100%)"></div>
+                        <div class="absolute bottom-0 left-1/2 -translate-x-1/2 w-2 h-16 bg-white rounded-full origin-bottom rotate-[45deg] transition-transform duration-1000"></div>
+                    </div>
+                    <p class="text-2xl font-bold tracking-tighter uppercase mb-2">BULLISH</p>
+                    <p class="text-xs text-gray-500">Confidence Score: 74%</p>
+                </div>
+
+                <!-- Signal Feed -->
+                <div class="liquid-glass p-8 rounded-[2.5rem] border-white/5 h-[620px] flex flex-col">
+                    <div class="flex justify-between items-center mb-8">
+                        <h3 class="font-syncopate font-bold text-xs tracking-widest text-white uppercase">Signal Feed</h3>
+                        <div class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></div>
+                    </div>
+                    <div id="signal-list" class="space-y-4 overflow-y-auto flex-grow pr-2">
+                        <!-- Signals injected here -->
+                        <div class="signal-row signal-buy p-4 rounded-xl">
+                            <div class="flex justify-between items-start mb-2">
+                                <span class="text-[10px] font-black text-emerald-500 uppercase">Strong Buy</span>
+                                <span class="text-[10px] text-gray-500 tabular-nums">14:20:12</span>
+                            </div>
+                            <p class="text-sm font-bold mb-1">RELIANCE</p>
+                            <p class="text-[10px] text-gray-400">RSI oversold + Support bounce</p>
+                        </div>
+                        <div class="signal-row signal-sell p-4 rounded-xl">
+                            <div class="flex justify-between items-start mb-2">
+                                <span class="text-[10px] font-black text-crimson uppercase">Take Profit</span>
+                                <span class="text-[10px] text-gray-500 tabular-nums">14:18:05</span>
+                            </div>
+                            <p class="text-sm font-bold mb-1">NIFTY 50</p>
+                            <p class="text-[10px] text-gray-400">Resistance at 22,500 reached</p>
+                        </div>
+                        <div class="signal-row signal-buy p-4 rounded-xl">
+                            <div class="flex justify-between items-start mb-2">
+                                <span class="text-[10px] font-black text-emerald-500 uppercase">Breakout</span>
+                                <span class="text-[10px] text-gray-500 tabular-nums">14:15:44</span>
+                            </div>
+                            <p class="text-sm font-bold mb-1">HDFC BANK</p>
+                            <p class="text-[10px] text-gray-400">Volume spike detected</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        lucide.createIcons();
+
+        // Main Chart Initialization
+        const ctx = document.getElementById('mainChart').getContext('2d');
+        let mainData = Array.from({length: 60}, () => 22400 + Math.random() * 80);
+
+        const mainGradient = ctx.createLinearGradient(0, 0, 0, 500);
+        mainGradient.addColorStop(0, 'rgba(59, 130, 246, 0.2)');
+        mainGradient.addColorStop(1, 'rgba(59, 130, 246, 0)');
+
+        const mainChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: Array.from({length: 60}, (_, i) => i),
+                datasets: [{
+                    data: mainData,
+                    borderColor: '#3B82F6',
+                    borderWidth: 2,
+                    pointRadius: 0,
+                    tension: 0.3,
+                    fill: true,
+                    backgroundColor: mainGradient,
+                }]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { display: false } },
+                    y: { position: 'right', grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#666', font: { size: 10, family: 'Inter' } } }
+                }
+            }
+        });
+
+        // RSI Sparkline
+        const rsiCtx = document.getElementById('rsiSparkline').getContext('2d');
+        const rsiChart = new Chart(rsiCtx, {
+            type: 'line',
+            data: {
+                labels: Array.from({length: 10}, (_, i) => i),
+                datasets: [{
+                    data: [60, 62, 61, 64, 63, 65, 64, 66, 65, 64],
+                    borderColor: '#3B82F6',
+                    borderWidth: 1.5,
+                    pointRadius: 0,
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: { x: { display: false }, y: { display: false } }
+            }
+        });
+
+        // Live Simulation
+        function updateTerminal() {
+            // Price Update
+            const priceEl = document.getElementById('main-price');
+            const changeEl = document.getElementById('main-change');
+            const currentPrice = parseFloat(priceEl.innerText.replace(/,/g, ''));
+            const move = (Math.random() - 0.48) * 4;
+            const newPrice = currentPrice + move;
+            priceEl.innerText = newPrice.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+
+            // Change Update
+            const basePrice = 22174.75;
+            const diff = newPrice - basePrice;
+            const pct = (diff / basePrice) * 100;
+            changeEl.innerText = `${pct > 0 ? '+' : ''}${pct.toFixed(2)}% (${pct > 0 ? '+' : ''}${diff.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})})`;
+            changeEl.className = pct > 0 ? 'text-emerald-500 font-bold text-lg tabular-nums' : 'text-crimson font-bold text-lg tabular-nums';
+
+            // RSI Update
+            const rsiEl = document.getElementById('rsi-val');
+            const currentRsi = parseFloat(rsiEl.innerText);
+            const rsiMove = (Math.random() - 0.5) * 1.5;
+            const newRsi = Math.min(Math.max(currentRsi + rsiMove, 20), 80);
+            rsiEl.innerText = newRsi.toFixed(2);
+            document.getElementById('rsi-bar').style.width = newRsi + '%';
+
+            // Chart Update
+            mainChart.data.datasets[0].data.shift();
+            mainChart.data.datasets[0].data.push(newPrice);
+            mainChart.update('none');
+
+            // Random Signal Injection
+            if (Math.random() > 0.98) {
+                injectSignal();
+            }
+        }
+
+        function injectSignal() {
+            const list = document.getElementById('signal-list');
+            const isBuy = Math.random() > 0.5;
+            const stocks = ['RELIANCE', 'TCS', 'HDFC BANK', 'INFY', 'ICICI BANK'];
+            const stock = stocks[Math.floor(Math.random() * stocks.length)];
+            const time = new Date().toLocaleTimeString('en-GB', { hour12: false });
+
+            const div = document.createElement('div');
+            div.className = `signal-row ${isBuy ? 'signal-buy' : 'signal-sell'} p-4 rounded-xl opacity-0 transition-opacity duration-500`;
+            div.innerHTML = `
+                <div class="flex justify-between items-start mb-2">
+                    <span class="text-[10px] font-black ${isBuy ? 'text-emerald-500' : 'text-crimson'} uppercase">${isBuy ? 'Buy Alert' : 'Sell Alert'}</span>
+                    <span class="text-[10px] text-gray-500 tabular-nums">${time}</span>
+                </div>
+                <p class="text-sm font-bold mb-1">${stock}</p>
+                <p class="text-[10px] text-gray-400">${isBuy ? 'Bullish divergence confirmed' : 'Overbought conditions detected'}</p>
+            `;
+
+            list.insertBefore(div, list.firstChild);
+            setTimeout(() => div.classList.remove('opacity-0'), 10);
+            if (list.children.length > 20) list.lastChild.remove();
+        }
+
+        setInterval(updateTerminal, 1000);
+    </script>
+</body>
+</html>
