@@ -25,11 +25,12 @@
             background-color: var(--obsidian);
             color: white;
             overflow-x: hidden;
+            margin: 0;
         }
 
         .font-syncopate { font-family: 'Syncopate', sans-serif; }
 
-        /* Animated Mesh Gradient Background */
+        /* Advanced Mesh Gradient */
         .mesh-gradient {
             position: fixed;
             top: 0;
@@ -38,66 +39,104 @@
             height: 100%;
             z-index: -1;
             background:
-                radial-gradient(at 0% 0%, rgba(59, 130, 246, 0.15) 0px, transparent 50%),
-                radial-gradient(at 100% 0%, rgba(16, 185, 129, 0.1) 0px, transparent 50%),
-                radial-gradient(at 100% 100%, rgba(59, 130, 246, 0.15) 0px, transparent 50%),
-                radial-gradient(at 0% 100%, rgba(16, 185, 129, 0.1) 0px, transparent 50%);
-            filter: blur(80px);
-            animation: pulse 20s infinite alternate;
+                radial-gradient(circle at 20% 30%, rgba(59, 130, 246, 0.1) 0%, transparent 40%),
+                radial-gradient(circle at 80% 70%, rgba(16, 185, 129, 0.1) 0%, transparent 40%),
+                radial-gradient(circle at 50% 50%, rgba(5, 5, 5, 1) 0%, rgba(5, 5, 5, 1) 100%);
+            background-size: 200% 200%;
+            animation: mesh-shift 15s ease infinite alternate;
         }
 
-        @keyframes pulse {
-            0% { transform: scale(1); }
-            100% { transform: scale(1.1); }
+        @keyframes mesh-shift {
+            0% { background-position: 0% 0%; }
+            100% { background-position: 100% 100%; }
         }
 
+        /* Liquid Glass Components */
         .glass {
-            background: rgba(255, 255, 255, 0.03);
-            backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            background: rgba(255, 255, 255, 0.02);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .glass-card {
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
         .glass-card:hover {
-            background: rgba(255, 255, 255, 0.06);
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            transform: translateY(-2px);
+            background: rgba(255, 255, 255, 0.05);
+            border-color: rgba(255, 255, 255, 0.15);
+            transform: translateY(-4px) scale(1.01);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.7);
+        }
+
+        .btn-emerald {
+            background: var(--emerald);
+            color: black;
             transition: all 0.3s ease;
+            box-shadow: 0 0 20px rgba(16, 185, 129, 0.3);
         }
 
-        .text-glow-emerald { text-shadow: 0 0 10px rgba(16, 185, 129, 0.5); }
-        .text-glow-crimson { text-shadow: 0 0 10px rgba(239, 68, 68, 0.5); }
-
-        .text-emerald-500 { color: #10B981 !important; }
-        .text-crimson { color: var(--crimson) !important; }
-        .text-crimson-400 { color: #f87171 !important; }
-
-        /* Custom Scrollbar */
-        ::-webkit-scrollbar { width: 8px; }
-        ::-webkit-scrollbar-track { background: var(--obsidian); }
-        ::-webkit-scrollbar-thumb {
-            background: #333;
-            border-radius: 4px;
+        .btn-emerald:hover {
+            background: #0ea171;
+            box-shadow: 0 0 30px rgba(16, 185, 129, 0.5);
+            transform: scale(1.02);
         }
-        ::-webkit-scrollbar-thumb:hover { background: #444; }
 
+        .text-glow-emerald { text-shadow: 0 0 12px rgba(16, 185, 129, 0.4); }
+        .text-glow-crimson { text-shadow: 0 0 12px rgba(239, 68, 68, 0.4); }
+
+        /* Custom Ticker */
         .ticker-wrap {
+            width: 100%;
             overflow: hidden;
-            white-space: nowrap;
+            background: rgba(255, 255, 255, 0.01);
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
         }
+
         .ticker {
-            display: inline-block;
-            animation: ticker 30s linear infinite;
+            display: flex;
+            white-space: nowrap;
+            padding: 1rem 0;
+            animation: ticker-scroll 40s linear infinite;
         }
-        @keyframes ticker {
+
+        @keyframes ticker-scroll {
             0% { transform: translateX(0); }
             100% { transform: translateX(-50%); }
         }
 
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: var(--obsidian); }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover { background: var(--emerald); }
+
         .chart-container {
             position: relative;
-            height: 300px;
+            height: 320px;
             width: 100%;
+        }
+
+        .active-nav {
+            color: var(--emerald);
+            position: relative;
+        }
+
+        .active-nav::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: var(--emerald);
+            border-radius: 2px;
         }
     </style>
 </head>
@@ -105,25 +144,25 @@
     <div class="mesh-gradient"></div>
 
     <!-- Navigation -->
-    <nav class="fixed top-0 w-full z-50 glass border-b border-white/10">
+    <nav class="fixed top-0 w-full z-50 glass border-b border-white/5">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex justify-between items-center h-16">
-                <div class="flex items-center gap-2">
-                    <div class="w-8 h-8 bg-emerald-500 rounded-lg flex items-center justify-center">
-                        <i data-lucide="activity" class="text-black w-5 h-5"></i>
+            <div class="flex justify-between items-center h-20">
+                <a href="index.html" class="flex items-center gap-2 group">
+                    <div class="w-10 h-10 bg-emerald-500 rounded-xl flex items-center justify-center transition-transform group-hover:rotate-12">
+                        <i data-lucide="zap" class="text-black w-6 h-6"></i>
                     </div>
                     <span class="font-syncopate font-bold text-xl tracking-tighter">ALPHA<span class="text-emerald-500">-</span>TERMINAL</span>
-                </div>
-                <div class="hidden md:flex items-center space-x-8 text-sm font-medium text-gray-400">
-                    <a href="#market" class="hover:text-white transition-colors">Market</a>
+                </a>
+                <div class="hidden md:flex items-center space-x-10 text-sm font-semibold tracking-wide uppercase text-gray-400">
+                    <a href="#market" class="hover:text-white transition-colors active-nav">Market</a>
                     <a href="#watchlist" class="hover:text-white transition-colors">Watchlist</a>
                     <a href="#analytics" class="hover:text-white transition-colors">Analytics</a>
                     <a href="#pricing" class="hover:text-white transition-colors">Pricing</a>
                 </div>
-                <div class="flex items-center gap-4">
-                    <button class="text-sm font-medium hover:text-white transition-colors">Login</button>
-                    <a href="#analytics" class="glass px-5 py-2 rounded-full text-sm font-semibold border-emerald-500/30 hover:bg-emerald-500/10 transition-all">
-                        Launch Terminal
+                <div class="flex items-center gap-6">
+                    <button class="text-sm font-bold text-gray-400 hover:text-white transition-colors">CLIENT LOGIN</button>
+                    <a href="analytics.html" class="btn-emerald px-6 py-3 rounded-xl text-xs font-black uppercase tracking-widest">
+                        Live Terminal
                     </a>
                 </div>
             </div>
@@ -132,180 +171,196 @@
 
     <main class="pt-32 pb-20">
         <!-- Hero Section -->
-        <section id="market" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-24">
-            <div class="grid lg:grid-cols-2 gap-12 items-center">
-                <div>
-                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full glass border-emerald-500/20 text-emerald-400 text-xs font-bold mb-6">
+        <section id="market" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-32">
+            <div class="grid lg:grid-cols-2 gap-16 items-center">
+                <div class="relative z-10">
+                    <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full glass border-emerald-500/20 text-emerald-400 text-[10px] font-black tracking-widest mb-8">
                         <span class="relative flex h-2 w-2">
                             <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                             <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
                         </span>
-                        LIVE MARKET DATA
+                        CORE INFRASTRUCTURE ACTIVE
                     </div>
-                    <h1 class="font-syncopate text-5xl lg:text-7xl font-bold leading-tight mb-6">
+                    <h1 class="font-syncopate text-6xl lg:text-8xl font-bold leading-[0.9] mb-8 tracking-tighter">
                         PRECISION <br/> <span class="text-emerald-500">INTELLIGENCE</span>
                     </h1>
-                    <p class="text-gray-400 text-lg mb-8 max-w-lg">
-                        Experience the pulse of the Nifty 50 and Sensex with millisecond latency. Your portal to institutional-grade market data.
+                    <p class="text-gray-400 text-xl mb-10 max-w-lg leading-relaxed font-light">
+                        Deploy institutional-grade data visualization for Nifty 50 and Sensex. Millisecond execution, surgical clarity.
                     </p>
-                    <div class="flex flex-wrap gap-4">
-                        <button class="bg-emerald-500 hover:bg-emerald-600 text-black px-8 py-4 rounded-xl font-bold transition-all transform hover:scale-105">
-                            Start Tracking Free
-                        </button>
-                        <button class="glass px-8 py-4 rounded-xl font-bold border-white/10 hover:bg-white/5 transition-all">
-                            View Live Demo
+                    <div class="flex flex-wrap gap-6">
+                        <a href="analytics.html" class="btn-emerald px-10 py-5 rounded-2xl font-black text-sm uppercase tracking-widest">
+                            Initialize Terminal
+                        </a>
+                        <button class="glass px-10 py-5 rounded-2xl font-black text-sm uppercase tracking-widest border-white/10 hover:bg-white/5 transition-all">
+                            View Protocols
                         </button>
                     </div>
                 </div>
-                <div class="glass p-6 rounded-3xl border-white/10 relative overflow-hidden group">
-                    <div class="flex justify-between items-center mb-6">
-                        <div>
-                            <h3 class="font-bold text-xl">NIFTY 50</h3>
-                            <p class="text-sm text-gray-500">NSE Index • Real-time</p>
+                <div class="relative">
+                    <div class="absolute -inset-4 bg-emerald-500/10 blur-[100px] rounded-full"></div>
+                    <div class="glass p-8 rounded-[32px] border-white/10 relative overflow-hidden group">
+                        <div class="flex justify-between items-center mb-8">
+                            <div>
+                                <h3 class="font-syncopate font-bold text-lg">NIFTY 50</h3>
+                                <p class="text-xs text-gray-500 tracking-widest uppercase mt-1 font-bold">NSE Index • Live Feed</p>
+                            </div>
+                            <div class="text-right">
+                                <p id="hero-nifty-price" class="text-3xl font-bold text-emerald-500 tracking-tighter">22,453.15</p>
+                                <p id="hero-nifty-change" class="text-sm text-emerald-400 font-bold">+1.24% (+276.40)</p>
+                            </div>
                         </div>
-                        <div class="text-right">
-                            <p id="hero-nifty-price" class="text-2xl font-bold text-emerald-500">22,453.15</p>
-                            <p id="hero-nifty-change" class="text-sm text-emerald-400">+1.24% (+276.40)</p>
+                        <div class="chart-container">
+                            <canvas id="heroChart"></canvas>
                         </div>
                     </div>
-                    <div class="chart-container">
-                        <canvas id="heroChart"></canvas>
-                    </div>
-                    <div class="absolute inset-0 bg-gradient-to-t from-emerald-500/10 to-transparent pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity"></div>
                 </div>
             </div>
         </section>
 
         <!-- Market Pulse Ticker -->
-        <section class="w-full glass py-4 mb-24 overflow-hidden">
-            <div class="ticker-wrap">
-                <div class="ticker flex gap-12 items-center">
-                    <!-- Ticker items will be repeated for smooth scroll -->
-                    <div class="flex items-center gap-2">
-                        <span class="font-bold">SENSEX</span>
-                        <span class="text-emerald-400" id="ticker-sensex">73,738.45 ↑</span>
+        <section class="ticker-wrap mb-32">
+            <div class="ticker">
+                <!-- Ticker items duplicated for loop -->
+                <div class="flex gap-16 px-8 items-center">
+                    <div class="flex items-center gap-3">
+                        <span class="font-syncopate text-xs font-bold text-gray-500">SENSEX</span>
+                        <span class="text-emerald-400 font-bold" id="tick-sensex">73,738.45 ↑</span>
                     </div>
-                    <div class="flex items-center gap-2">
-                        <span class="font-bold">BANK NIFTY</span>
-                        <span class="text-crimson-400" id="ticker-banknifty">48,201.10 ↓</span>
+                    <div class="flex items-center gap-3">
+                        <span class="font-syncopate text-xs font-bold text-gray-500">BANK NIFTY</span>
+                        <span class="text-crimson font-bold" id="tick-banknifty">48,201.10 ↓</span>
                     </div>
-                    <div class="flex items-center gap-2">
-                        <span class="font-bold">RELIANCE</span>
-                        <span class="text-emerald-400">2,945.00 ↑</span>
+                    <div class="flex items-center gap-3">
+                        <span class="font-syncopate text-xs font-bold text-gray-500">RELIANCE</span>
+                        <span class="text-emerald-400 font-bold">2,945.00 ↑</span>
                     </div>
-                    <div class="flex items-center gap-2">
-                        <span class="font-bold">TCS</span>
-                        <span class="text-emerald-400">3,892.15 ↑</span>
+                    <div class="flex items-center gap-3">
+                        <span class="font-syncopate text-xs font-bold text-gray-500">TCS</span>
+                        <span class="text-emerald-400 font-bold">3,892.15 ↑</span>
                     </div>
-                    <div class="flex items-center gap-2">
-                        <span class="font-bold">HDFC BANK</span>
-                        <span class="text-crimson-400">1,532.00 ↓</span>
+                    <div class="flex items-center gap-3">
+                        <span class="font-syncopate text-xs font-bold text-gray-500">HDFC BANK</span>
+                        <span class="text-crimson font-bold">1,532.00 ↓</span>
                     </div>
-                    <div class="flex items-center gap-2">
-                        <span class="font-bold">INFY</span>
-                        <span class="text-emerald-400">1,420.50 ↑</span>
+                    <div class="flex items-center gap-3">
+                        <span class="font-syncopate text-xs font-bold text-gray-500">INFY</span>
+                        <span class="text-emerald-400 font-bold">1,420.50 ↑</span>
                     </div>
-                    <!-- Repeat for animation loop -->
-                    <div class="flex items-center gap-2">
-                        <span class="font-bold">SENSEX</span>
-                        <span class="text-emerald-400">73,738.45 ↑</span>
+                </div>
+                <!-- Duplicate for seamless scroll -->
+                <div class="flex gap-16 px-8 items-center">
+                    <div class="flex items-center gap-3">
+                        <span class="font-syncopate text-xs font-bold text-gray-500">SENSEX</span>
+                        <span class="text-emerald-400 font-bold">73,738.45 ↑</span>
                     </div>
-                    <div class="flex items-center gap-2">
-                        <span class="font-bold">BANK NIFTY</span>
-                        <span class="text-crimson-400">48,201.10 ↓</span>
+                    <div class="flex items-center gap-3">
+                        <span class="font-syncopate text-xs font-bold text-gray-500">BANK NIFTY</span>
+                        <span class="text-crimson font-bold">48,201.10 ↓</span>
                     </div>
-                    <div class="flex items-center gap-2">
-                        <span class="font-bold">RELIANCE</span>
-                        <span class="text-emerald-400">2,945.00 ↑</span>
+                    <div class="flex items-center gap-3">
+                        <span class="font-syncopate text-xs font-bold text-gray-500">RELIANCE</span>
+                        <span class="text-emerald-400 font-bold">2,945.00 ↑</span>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <span class="font-syncopate text-xs font-bold text-gray-500">TCS</span>
+                        <span class="text-emerald-400 font-bold">3,892.15 ↑</span>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <span class="font-syncopate text-xs font-bold text-gray-500">HDFC BANK</span>
+                        <span class="text-crimson font-bold">1,532.00 ↓</span>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <span class="font-syncopate text-xs font-bold text-gray-500">INFY</span>
+                        <span class="text-emerald-400 font-bold">1,420.50 ↑</span>
                     </div>
                 </div>
             </div>
         </section>
 
         <!-- Smart Watchlist Section -->
-        <section id="watchlist" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-32">
-            <div class="flex justify-between items-end mb-12">
+        <section id="watchlist" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-40">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 mb-16">
                 <div>
-                    <h2 class="font-syncopate text-3xl font-bold mb-4">SMART WATCHLIST</h2>
-                    <p class="text-gray-400">Your selected assets, monitored in real-time.</p>
+                    <h2 class="font-syncopate text-4xl font-bold mb-4 tracking-tighter uppercase">Smart Watchlist</h2>
+                    <p class="text-gray-400 text-lg font-light">Monitor selected institutional assets with surgical precision.</p>
                 </div>
-                <button class="text-emerald-500 font-semibold flex items-center gap-2 hover:gap-3 transition-all">
-                    Configure Watchlist <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                <button class="text-emerald-500 font-bold text-xs uppercase tracking-[0.2em] flex items-center gap-3 group">
+                    Configure Matrix <i data-lucide="arrow-right" class="w-4 h-4 transition-transform group-hover:translate-x-2"></i>
                 </button>
             </div>
 
-            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
                 <!-- Stock Card 1 -->
-                <div class="glass p-6 rounded-2xl glass-card">
-                    <div class="flex justify-between items-start mb-4">
-                        <div class="flex items-center gap-3">
-                            <div class="w-10 h-10 rounded-full bg-blue-500/20 flex items-center justify-center text-blue-400 font-bold">R</div>
+                <div class="glass p-8 rounded-[24px] glass-card">
+                    <div class="flex justify-between items-start mb-6">
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 rounded-xl bg-blue-500/10 flex items-center justify-center text-blue-400 font-bold text-xl border border-blue-500/20">R</div>
                             <div>
-                                <h4 class="font-bold">RELIANCE</h4>
-                                <p class="text-xs text-gray-500">Reliance Industries</p>
+                                <h4 class="font-syncopate font-bold text-sm">RELIANCE</h4>
+                                <p class="text-[10px] text-gray-500 uppercase tracking-widest font-bold">RELIANCE IND.</p>
                             </div>
                         </div>
-                        <button class="text-gray-500 hover:text-emerald-500 transition-colors">
-                            <i data-lucide="star" class="w-5 h-5"></i>
-                        </button>
+                        <i data-lucide="activity" class="text-emerald-500 w-5 h-5"></i>
                     </div>
                     <div class="flex justify-between items-end">
                         <div>
-                            <p class="text-2xl font-bold">₹2,945.30</p>
-                            <p class="text-emerald-500 text-sm font-semibold">+1.45%</p>
+                            <p class="text-3xl font-bold tracking-tighter">₹2,945.30</p>
+                            <p class="text-emerald-500 text-sm font-bold mt-1">+1.45%</p>
                         </div>
-                        <div class="w-24 h-12 bg-emerald-500/5 rounded-lg border border-emerald-500/10 flex items-center justify-center">
-                            <span class="text-emerald-500 text-[10px] font-bold">SPARKLINE UP</span>
+                        <div class="w-24 h-12 bg-emerald-500/5 rounded-xl border border-emerald-500/10 flex items-center justify-center">
+                            <svg viewBox="0 0 100 40" class="w-16 h-8">
+                                <path d="M0 30 Q 20 25, 40 35 T 80 10 T 100 5" stroke="#10B981" fill="none" stroke-width="2" />
+                            </svg>
                         </div>
                     </div>
                 </div>
 
                 <!-- Stock Card 2 -->
-                <div class="glass p-6 rounded-2xl glass-card">
-                    <div class="flex justify-between items-start mb-4">
-                        <div class="flex items-center gap-3">
-                            <div class="w-10 h-10 rounded-full bg-red-500/20 flex items-center justify-center text-red-400 font-bold">H</div>
+                <div class="glass p-8 rounded-[24px] glass-card">
+                    <div class="flex justify-between items-start mb-6">
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 rounded-xl bg-red-500/10 flex items-center justify-center text-red-400 font-bold text-xl border border-red-500/20">H</div>
                             <div>
-                                <h4 class="font-bold">HDFC BANK</h4>
-                                <p class="text-xs text-gray-500">HDFC Bank Ltd</p>
+                                <h4 class="font-syncopate font-bold text-sm">HDFC BANK</h4>
+                                <p class="text-[10px] text-gray-500 uppercase tracking-widest font-bold">HDFC BANK LTD</p>
                             </div>
                         </div>
-                        <button class="text-emerald-500 transition-colors">
-                            <i data-lucide="star" class="w-5 h-5 fill-emerald-500"></i>
-                        </button>
+                        <i data-lucide="trending-down" class="text-crimson w-5 h-5"></i>
                     </div>
                     <div class="flex justify-between items-end">
                         <div>
-                            <p class="text-2xl font-bold">₹1,532.15</p>
-                            <p class="text-crimson font-semibold text-sm">-0.82%</p>
+                            <p class="text-3xl font-bold tracking-tighter">₹1,532.15</p>
+                            <p class="text-crimson font-bold text-sm mt-1">-0.82%</p>
                         </div>
-                        <div class="w-24 h-12 bg-crimson/5 rounded-lg border border-crimson/10 flex items-center justify-center">
-                            <span class="text-crimson text-[10px] font-bold">SPARKLINE DOWN</span>
+                        <div class="w-24 h-12 bg-crimson/5 rounded-xl border border-crimson/10 flex items-center justify-center">
+                            <svg viewBox="0 0 100 40" class="w-16 h-8">
+                                <path d="M0 10 Q 30 15, 60 5 T 100 35" stroke="#EF4444" fill="none" stroke-width="2" />
+                            </svg>
                         </div>
                     </div>
                 </div>
 
                 <!-- Stock Card 3 -->
-                <div class="glass p-6 rounded-2xl glass-card">
-                    <div class="flex justify-between items-start mb-4">
-                        <div class="flex items-center gap-3">
-                            <div class="w-10 h-10 rounded-full bg-purple-500/20 flex items-center justify-center text-purple-400 font-bold">T</div>
+                <div class="glass p-8 rounded-[24px] glass-card">
+                    <div class="flex justify-between items-start mb-6">
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 rounded-xl bg-purple-500/10 flex items-center justify-center text-purple-400 font-bold text-xl border border-purple-500/20">T</div>
                             <div>
-                                <h4 class="font-bold">TCS</h4>
-                                <p class="text-xs text-gray-500">Tata Consultancy</p>
+                                <h4 class="font-syncopate font-bold text-sm">TCS</h4>
+                                <p class="text-[10px] text-gray-500 uppercase tracking-widest font-bold">TATA CONS.</p>
                             </div>
                         </div>
-                        <button class="text-gray-500 hover:text-emerald-500 transition-colors">
-                            <i data-lucide="star" class="w-5 h-5"></i>
-                        </button>
+                        <i data-lucide="activity" class="text-emerald-500 w-5 h-5"></i>
                     </div>
                     <div class="flex justify-between items-end">
                         <div>
-                            <p class="text-2xl font-bold">₹3,892.40</p>
-                            <p class="text-emerald-500 text-sm font-semibold">+2.10%</p>
+                            <p class="text-3xl font-bold tracking-tighter">₹3,892.40</p>
+                            <p class="text-emerald-500 text-sm font-bold mt-1">+2.10%</p>
                         </div>
-                        <div class="w-24 h-12 bg-emerald-500/5 rounded-lg border border-emerald-500/10 flex items-center justify-center">
-                            <span class="text-emerald-500 text-[10px] font-bold">SPARKLINE UP</span>
+                        <div class="w-24 h-12 bg-emerald-500/5 rounded-xl border border-emerald-500/10 flex items-center justify-center">
+                            <svg viewBox="0 0 100 40" class="w-16 h-8">
+                                <path d="M0 35 Q 25 30, 50 10 T 100 2" stroke="#10B981" fill="none" stroke-width="2" />
+                            </svg>
                         </div>
                     </div>
                 </div>
@@ -313,64 +368,57 @@
         </section>
 
         <!-- Analytics Preview -->
-        <section id="analytics" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-32">
-            <div class="glass p-8 lg:p-12 rounded-[40px] border-white/5 relative overflow-hidden">
-                <div class="grid lg:grid-cols-2 gap-12 items-center">
+        <section id="analytics" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-40">
+            <div class="glass p-10 lg:p-20 rounded-[48px] border-white/5 relative overflow-hidden bg-gradient-to-br from-white/[0.02] to-transparent">
+                <div class="grid lg:grid-cols-2 gap-20 items-center">
                     <div>
-                        <h2 class="font-syncopate text-3xl font-bold mb-6">DEEP ANALYTICS</h2>
-                        <p class="text-gray-400 text-lg mb-8">
-                            Uncover market trends with institutional-grade technical indicators. From RSI to Fibonacci retracements, Alpha-Terminal delivers the tools you need to stay ahead.
+                        <h2 class="font-syncopate text-4xl font-bold mb-8 tracking-tighter uppercase leading-tight">Institutional <br/> Analytics</h2>
+                        <p class="text-gray-400 text-lg mb-10 font-light leading-relaxed">
+                            Decipher market structures with multi-timeframe analysis and high-fidelity indicators.
                         </p>
-                        <ul class="space-y-4 mb-8">
-                            <li class="flex items-center gap-3">
-                                <i data-lucide="check-circle-2" class="text-emerald-500 w-5 h-5"></i>
-                                <span>Real-time Order Flow Analysis</span>
-                            </li>
-                            <li class="flex items-center gap-3">
-                                <i data-lucide="check-circle-2" class="text-emerald-500 w-5 h-5"></i>
-                                <span>Advanced Candlestick Patterns</span>
-                            </li>
-                            <li class="flex items-center gap-3">
-                                <i data-lucide="check-circle-2" class="text-emerald-500 w-5 h-5"></i>
-                                <span>Custom Multi-timeframe Alerts</span>
-                            </li>
-                        </ul>
-                        <button class="glass border-white/20 px-8 py-4 rounded-xl font-bold hover:bg-white/5 transition-all">
-                            Explore All Tools
-                        </button>
+                        <div class="space-y-6 mb-12">
+                            <div class="flex items-start gap-4">
+                                <div class="w-6 h-6 rounded-full bg-emerald-500/20 flex items-center justify-center mt-1">
+                                    <i data-lucide="check" class="text-emerald-500 w-4 h-4"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-sm uppercase tracking-widest mb-1">Order Flow Visualization</h4>
+                                    <p class="text-xs text-gray-500 font-medium">Real-time depth analysis and liquidity mapping.</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start gap-4">
+                                <div class="w-6 h-6 rounded-full bg-emerald-500/20 flex items-center justify-center mt-1">
+                                    <i data-lucide="check" class="text-emerald-500 w-4 h-4"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-sm uppercase tracking-widest mb-1">Pattern Recognition</h4>
+                                    <p class="text-xs text-gray-500 font-medium">Automated detection of institutional entry points.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <a href="analytics.html" class="glass px-10 py-5 rounded-2xl font-black text-xs uppercase tracking-[0.2em] border-white/20 hover:bg-white/5 transition-all inline-block">
+                            Initialize Deep-Scan
+                        </a>
                     </div>
-                    <div class="relative">
-                        <div class="aspect-video glass rounded-2xl border-white/10 p-4 relative bg-[#0a0a0a]">
-                            <!-- Mock Chart UI -->
-                            <div class="flex justify-between items-center mb-4">
-                                <div class="flex gap-2">
-                                    <span class="px-2 py-1 bg-white/5 rounded text-[10px] font-bold">1M</span>
-                                    <span class="px-2 py-1 bg-emerald-500 text-black rounded text-[10px] font-bold">5M</span>
-                                    <span class="px-2 py-1 bg-white/5 rounded text-[10px] font-bold">1H</span>
-                                    <span class="px-2 py-1 bg-white/5 rounded text-[10px] font-bold">1D</span>
+                    <div class="relative group">
+                        <div class="absolute -inset-2 bg-emerald-500/20 blur-2xl rounded-3xl opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                        <div class="aspect-video glass rounded-3xl border-white/10 p-6 relative bg-[#080808] overflow-hidden">
+                            <!-- Terminal Mock -->
+                            <div class="flex justify-between items-center mb-6">
+                                <div class="flex gap-3">
+                                    <div class="w-3 h-3 rounded-full bg-red-500/50"></div>
+                                    <div class="w-3 h-3 rounded-full bg-yellow-500/50"></div>
+                                    <div class="w-3 h-3 rounded-full bg-emerald-500/50"></div>
                                 </div>
-                                <div class="flex gap-2 text-gray-500">
-                                    <i data-lucide="settings" class="w-4 h-4"></i>
-                                    <i data-lucide="maximize" class="w-4 h-4"></i>
-                                </div>
+                                <div class="text-[10px] font-syncopate text-gray-600 font-bold uppercase tracking-widest">System Monitor v4.0</div>
                             </div>
-                            <div class="h-48 w-full flex items-end justify-between gap-1">
-                                <!-- Mock Candlesticks -->
-                                <div class="w-2 bg-emerald-500/40 h-24 relative"><div class="absolute left-1/2 -top-2 w-[1px] h-28 bg-emerald-500 -translate-x-1/2"></div></div>
-                                <div class="w-2 bg-emerald-500/40 h-32 relative"><div class="absolute left-1/2 -top-4 w-[1px] h-40 bg-emerald-500 -translate-x-1/2"></div></div>
-                                <div class="w-2 bg-crimson/40 h-20 relative"><div class="absolute left-1/2 -top-2 w-[1px] h-24 bg-crimson -translate-x-1/2"></div></div>
-                                <div class="w-2 bg-emerald-500/40 h-40 relative"><div class="absolute left-1/2 -top-2 w-[1px] h-44 bg-emerald-500 -translate-x-1/2"></div></div>
-                                <div class="w-2 bg-crimson/40 h-28 relative"><div class="absolute left-1/2 -top-4 w-[1px] h-36 bg-crimson -translate-x-1/2"></div></div>
-                                <div class="w-2 bg-emerald-500/40 h-36 relative"><div class="absolute left-1/2 -top-2 w-[1px] h-40 bg-emerald-500 -translate-x-1/2"></div></div>
-                                <div class="w-2 bg-emerald-500/40 h-44 relative"><div class="absolute left-1/2 -top-4 w-[1px] h-52 bg-emerald-500 -translate-x-1/2"></div></div>
-                            </div>
-                            <!-- RSI Mock -->
-                            <div class="mt-6 border-t border-white/5 pt-4">
-                                <div class="h-10 w-full relative">
-                                    <svg viewBox="0 0 400 40" class="w-full h-full">
-                                        <path d="M0 20 Q 50 10, 100 25 T 200 15 T 300 30 T 400 20" stroke="#3B82F6" stroke-width="2" fill="none" />
-                                    </svg>
-                                </div>
+                            <div class="h-48 w-full flex items-end justify-between gap-2 px-4">
+                                <!-- Candles -->
+                                <div class="w-full bg-emerald-500/20 h-24 rounded-t-sm relative"><div class="absolute left-1/2 -top-4 w-[1px] h-32 bg-emerald-500/40 -translate-x-1/2"></div></div>
+                                <div class="w-full bg-emerald-500/30 h-32 rounded-t-sm relative"><div class="absolute left-1/2 -top-6 w-[1px] h-44 bg-emerald-500/40 -translate-x-1/2"></div></div>
+                                <div class="w-full bg-crimson/20 h-20 rounded-t-sm relative"><div class="absolute left-1/2 -top-4 w-[1px] h-28 bg-crimson/40 -translate-x-1/2"></div></div>
+                                <div class="w-full bg-emerald-500/40 h-40 rounded-t-sm relative"><div class="absolute left-1/2 -top-4 w-[1px] h-48 bg-emerald-500/40 -translate-x-1/2"></div></div>
+                                <div class="w-full bg-crimson/30 h-28 rounded-t-sm relative"><div class="absolute left-1/2 -top-6 w-[1px] h-40 bg-crimson/40 -translate-x-1/2"></div></div>
                             </div>
                         </div>
                     </div>
@@ -379,88 +427,98 @@
         </section>
 
         <!-- Pricing Section -->
-        <section id="pricing" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-32">
-            <div class="text-center mb-16">
-                <h2 class="font-syncopate text-3xl font-bold mb-4">CHOOSE YOUR EDGE</h2>
-                <p class="text-gray-400">Tailored plans for every type of market participant.</p>
+        <section id="pricing" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-40">
+            <div class="text-center mb-20">
+                <h2 class="font-syncopate text-4xl font-bold mb-6 tracking-tighter uppercase">Alpha Tiers</h2>
+                <p class="text-gray-400 text-lg font-light">Select the bandwidth required for your market operations.</p>
             </div>
-            <div class="grid md:grid-cols-3 gap-8">
+            <div class="grid md:grid-cols-3 gap-10">
                 <!-- Plan 1 -->
-                <div class="glass p-8 rounded-3xl border-white/10 hover:border-white/20 transition-all flex flex-col">
-                    <h3 class="text-xl font-bold mb-2">RETAIL</h3>
-                    <p class="text-3xl font-bold mb-6">Free</p>
-                    <ul class="space-y-4 mb-8 flex-grow text-gray-400 text-sm">
-                        <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-500"></i> Real-time Indices</li>
-                        <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-500"></i> Standard Watchlist</li>
-                        <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-500"></i> Daily Recaps</li>
+                <div class="glass p-10 rounded-[32px] border-white/5 hover:border-white/20 transition-all flex flex-col group">
+                    <h3 class="font-syncopate text-sm font-bold mb-4 text-gray-500 tracking-widest">RETAIL NODE</h3>
+                    <p class="text-4xl font-bold mb-8">FREE</p>
+                    <ul class="space-y-5 mb-12 flex-grow">
+                        <li class="flex items-center gap-3 text-sm text-gray-400 font-medium">
+                            <i data-lucide="check" class="w-4 h-4 text-emerald-500"></i> Standard Latency Feed
+                        </li>
+                        <li class="flex items-center gap-3 text-sm text-gray-400 font-medium">
+                            <i data-lucide="check" class="w-4 h-4 text-emerald-500"></i> Primary Watchlist
+                        </li>
                     </ul>
-                    <button class="w-full py-3 rounded-xl border border-white/10 hover:bg-white/5 font-bold transition-all">Get Started</button>
+                    <button class="w-full py-5 rounded-2xl border border-white/10 text-xs font-black uppercase tracking-widest hover:bg-white/5 transition-all">Initialize</button>
                 </div>
                 <!-- Plan 2 (Featured) -->
-                <div class="glass p-8 rounded-3xl border-emerald-500/30 bg-emerald-500/5 hover:border-emerald-500/50 transition-all flex flex-col relative scale-105">
-                    <div class="absolute -top-4 left-1/2 -translate-x-1/2 bg-emerald-500 text-black px-4 py-1 rounded-full text-[10px] font-black uppercase tracking-widest">Most Popular</div>
-                    <h3 class="text-xl font-bold mb-2 text-emerald-400">PRO ALPHA</h3>
-                    <p class="text-3xl font-bold mb-6">₹999<span class="text-sm text-gray-500">/mo</span></p>
-                    <ul class="space-y-4 mb-8 flex-grow text-gray-300 text-sm">
-                        <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-500"></i> Everything in Retail</li>
-                        <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-500"></i> Multi-Broker Integration</li>
-                        <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-500"></i> Advanced Indicators</li>
-                        <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-500"></i> Zero-latency Alerts</li>
+                <div class="glass p-10 rounded-[32px] border-emerald-500/20 bg-emerald-500/[0.03] hover:border-emerald-500/40 transition-all flex flex-col relative scale-105 shadow-2xl shadow-emerald-500/5">
+                    <div class="absolute -top-4 left-1/2 -translate-x-1/2 bg-emerald-500 text-black px-6 py-2 rounded-full text-[9px] font-black uppercase tracking-[0.2em]">Operational Choice</div>
+                    <h3 class="font-syncopate text-sm font-bold mb-4 text-emerald-400 tracking-widest">PRO ALPHA</h3>
+                    <p class="text-4xl font-bold mb-8">₹999<span class="text-xs text-gray-500 ml-1 font-medium tracking-normal">/MO</span></p>
+                    <ul class="space-y-5 mb-12 flex-grow">
+                        <li class="flex items-center gap-3 text-sm text-gray-300 font-medium">
+                            <i data-lucide="check" class="w-4 h-4 text-emerald-500"></i> Zero Latency Stream
+                        </li>
+                        <li class="flex items-center gap-3 text-sm text-gray-300 font-medium">
+                            <i data-lucide="check" class="w-4 h-4 text-emerald-500"></i> Advanced Indicator Suite
+                        </li>
+                        <li class="flex items-center gap-3 text-sm text-gray-300 font-medium">
+                            <i data-lucide="check" class="w-4 h-4 text-emerald-500"></i> Multi-Broker Bridge
+                        </li>
                     </ul>
-                    <button class="w-full py-3 rounded-xl bg-emerald-500 text-black font-bold hover:bg-emerald-600 transition-all shadow-lg shadow-emerald-500/20">Upgrade Now</button>
+                    <button class="w-full py-5 rounded-2xl bg-emerald-500 text-black text-xs font-black uppercase tracking-widest hover:bg-emerald-600 transition-all shadow-lg shadow-emerald-500/20">Upgrade Protocol</button>
                 </div>
                 <!-- Plan 3 -->
-                <div class="glass p-8 rounded-3xl border-white/10 hover:border-white/20 transition-all flex flex-col">
-                    <h3 class="text-xl font-bold mb-2">WHALE</h3>
-                    <p class="text-3xl font-bold mb-6">Custom</p>
-                    <ul class="space-y-4 mb-8 flex-grow text-gray-400 text-sm">
-                        <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-500"></i> Custom API Access</li>
-                        <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-500"></i> Dedicated Support</li>
-                        <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-500"></i> Algorithmic Backtesting</li>
+                <div class="glass p-10 rounded-[32px] border-white/5 hover:border-white/20 transition-all flex flex-col">
+                    <h3 class="font-syncopate text-sm font-bold mb-4 text-gray-500 tracking-widest">WHALE NODE</h3>
+                    <p class="text-4xl font-bold mb-8 uppercase">Custom</p>
+                    <ul class="space-y-5 mb-12 flex-grow">
+                        <li class="flex items-center gap-3 text-sm text-gray-400 font-medium">
+                            <i data-lucide="check" class="w-4 h-4 text-emerald-500"></i> Raw API Throughput
+                        </li>
+                        <li class="flex items-center gap-3 text-sm text-gray-400 font-medium">
+                            <i data-lucide="check" class="w-4 h-4 text-emerald-500"></i> Quantum Execution Support
+                        </li>
                     </ul>
-                    <button class="w-full py-3 rounded-xl border border-white/10 hover:bg-white/5 font-bold transition-all">Contact Sales</button>
+                    <button class="w-full py-5 rounded-2xl border border-white/10 text-xs font-black uppercase tracking-widest hover:bg-white/5 transition-all">Request Uplink</button>
                 </div>
             </div>
         </section>
     </main>
 
     <!-- Footer -->
-    <footer class="glass border-t border-white/10 pt-20 pb-10">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="grid md:grid-cols-4 gap-12 mb-16">
+    <footer class="glass border-t border-white/5 pt-32 pb-16 relative overflow-hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="grid md:grid-cols-4 gap-20 mb-20">
                 <div class="col-span-1 md:col-span-2">
-                    <div class="flex items-center gap-2 mb-6">
-                        <div class="w-8 h-8 bg-emerald-500 rounded-lg flex items-center justify-center">
-                            <i data-lucide="activity" class="text-black w-5 h-5"></i>
+                    <a href="index.html" class="flex items-center gap-3 mb-8">
+                        <div class="w-10 h-10 bg-emerald-500 rounded-xl flex items-center justify-center">
+                            <i data-lucide="zap" class="text-black w-6 h-6"></i>
                         </div>
-                        <span class="font-syncopate font-bold text-xl tracking-tighter">ALPHA<span class="text-emerald-500">-</span>TERMINAL</span>
-                    </div>
-                    <p class="text-gray-400 max-w-sm">
-                        Institutional grade market intelligence for the modern trader. Built for speed, designed for clarity.
+                        <span class="font-syncopate font-bold text-2xl tracking-tighter">ALPHA<span class="text-emerald-500">-</span>TERMINAL</span>
+                    </a>
+                    <p class="text-gray-500 max-w-sm text-sm leading-relaxed font-medium">
+                        Deploying next-generation financial intelligence. Engineered for the 2025 market landscape.
                     </p>
                 </div>
                 <div>
-                    <h4 class="font-bold mb-6">Product</h4>
-                    <ul class="space-y-4 text-sm text-gray-400">
-                        <li><a href="#" class="hover:text-emerald-400">Features</a></li>
-                        <li><a href="#" class="hover:text-emerald-400">API</a></li>
-                        <li><a href="#" class="hover:text-emerald-400">Trading Terminal</a></li>
+                    <h4 class="font-syncopate text-xs font-black uppercase tracking-[0.2em] mb-8 text-white">System</h4>
+                    <ul class="space-y-5 text-sm font-bold text-gray-500">
+                        <li><a href="#" class="hover:text-emerald-400 transition-colors">TERMINAL CORE</a></li>
+                        <li><a href="#" class="hover:text-emerald-400 transition-colors">API UPLINK</a></li>
+                        <li><a href="#" class="hover:text-emerald-400 transition-colors">DOCS</a></li>
                     </ul>
                 </div>
                 <div>
-                    <h4 class="font-bold mb-6">Company</h4>
-                    <ul class="space-y-4 text-sm text-gray-400">
-                        <li><a href="#" class="hover:text-emerald-400">About</a></li>
-                        <li><a href="#" class="hover:text-emerald-400">Careers</a></li>
-                        <li><a href="#" class="hover:text-emerald-400">Blog</a></li>
+                    <h4 class="font-syncopate text-xs font-black uppercase tracking-[0.2em] mb-8 text-white">Security</h4>
+                    <ul class="space-y-5 text-sm font-bold text-gray-500">
+                        <li><a href="#" class="hover:text-emerald-400 transition-colors">ENCRYPTION</a></li>
+                        <li><a href="#" class="hover:text-emerald-400 transition-colors">PRIVACY</a></li>
+                        <li><a href="#" class="hover:text-emerald-400 transition-colors">TERMS</a></li>
                     </ul>
                 </div>
             </div>
-            <div class="flex flex-col md:flex-row justify-between items-center pt-8 border-t border-white/5 text-xs text-gray-500 gap-4">
-                <p>© 2025 Alpha-Terminal. All rights reserved.</p>
-                <div class="flex gap-8">
-                    <a href="#" class="hover:text-white transition-colors">Privacy Policy</a>
-                    <a href="#" class="hover:text-white transition-colors">Terms of Service</a>
+            <div class="flex flex-col md:flex-row justify-between items-center pt-10 border-t border-white/5 text-[10px] font-black uppercase tracking-[0.3em] text-gray-600 gap-6">
+                <p>© 2025 ALPHA-TERMINAL SYSTEM. ALL RIGHTS RESERVED.</p>
+                <div class="flex gap-10">
+                    <a href="#" class="hover:text-white transition-colors">SYSTEM STATUS: OPTIMAL</a>
                 </div>
             </div>
         </div>
@@ -471,25 +529,24 @@
         // Initialize Lucide Icons
         lucide.createIcons();
 
-        // Hero Chart Initialization
+        // Hero Chart
         const ctx = document.getElementById('heroChart').getContext('2d');
-        let niftyData = Array.from({length: 20}, () => 22400 + Math.random() * 100);
+        let niftyData = Array.from({length: 30}, () => 22400 + Math.random() * 200);
 
         const heroChart = new Chart(ctx, {
             type: 'line',
             data: {
-                labels: Array.from({length: 20}, (_, i) => i),
+                labels: Array.from({length: 30}, (_, i) => i),
                 datasets: [{
-                    label: 'NIFTY 50',
                     data: niftyData,
                     borderColor: '#10B981',
-                    borderWidth: 3,
+                    borderWidth: 2,
                     pointRadius: 0,
                     tension: 0.4,
                     fill: true,
                     backgroundColor: (context) => {
                         const gradient = context.chart.ctx.createLinearGradient(0, 0, 0, 300);
-                        gradient.addColorStop(0, 'rgba(16, 185, 129, 0.2)');
+                        gradient.addColorStop(0, 'rgba(16, 185, 129, 0.15)');
                         gradient.addColorStop(1, 'rgba(16, 185, 129, 0)');
                         return gradient;
                     },
@@ -503,49 +560,69 @@
                     x: { display: false },
                     y: {
                         display: false,
-                        grid: { display: false }
+                        suggestedMin: 22000,
+                        suggestedMax: 23000
                     }
-                }
+                },
+                animation: { duration: 0 }
             }
         });
 
-        // Price Simulation Logic
-        function simulatePrices() {
-            // Update Hero Nifty
+        // Price Engine
+        function updatePrices() {
             const priceEl = document.getElementById('hero-nifty-price');
             const changeEl = document.getElementById('hero-nifty-change');
 
-            const currentPrice = parseFloat(priceEl.innerText.replace(',', ''));
-            const change = (Math.random() - 0.48) * 10;
-            const newPrice = currentPrice + change;
-            const percChange = ((newPrice - 22176) / 22176 * 100).toFixed(2);
+            const currentPrice = parseFloat(priceEl.innerText.replace(/,/g, ''));
+            const movement = (Math.random() - 0.45) * 8;
+            const newPrice = currentPrice + movement;
+            const openPrice = 22176.40;
+            const diff = newPrice - openPrice;
+            const perc = (diff / openPrice * 100).toFixed(2);
 
             priceEl.innerText = newPrice.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2});
-            changeEl.innerText = `${percChange > 0 ? '+' : ''}${percChange}% (+${(newPrice - 22176).toFixed(2)})`;
+            changeEl.innerText = `${perc > 0 ? '+' : ''}${perc}% (${diff > 0 ? '+' : ''}${diff.toFixed(2)})`;
 
-            if (percChange > 0) {
-                priceEl.classList.remove('text-crimson');
-                priceEl.classList.add('text-emerald-500');
-                changeEl.classList.remove('text-crimson');
-                changeEl.classList.add('text-emerald-500');
+            if (perc > 0) {
+                priceEl.className = 'text-3xl font-bold text-emerald-500 tracking-tighter text-glow-emerald';
+                changeEl.className = 'text-sm text-emerald-400 font-bold';
             } else {
-                priceEl.classList.remove('text-emerald-500');
-                priceEl.classList.add('text-crimson');
-                changeEl.classList.remove('text-emerald-500');
-                changeEl.classList.add('text-crimson');
+                priceEl.className = 'text-3xl font-bold text-crimson tracking-tighter text-glow-crimson';
+                changeEl.className = 'text-sm text-crimson font-bold';
             }
 
-            // Update Chart
             heroChart.data.datasets[0].data.shift();
             heroChart.data.datasets[0].data.push(newPrice);
             heroChart.update('none');
 
-            // Update Ticker
-            const sensex = 73000 + Math.random() * 1000;
-            document.getElementById('ticker-sensex').innerText = `${sensex.toLocaleString('en-IN', {maximumFractionDigits: 2})} ${Math.random() > 0.5 ? '↑' : '↓'}`;
+            // Ticker Updates
+            const sensex = 73000 + Math.random() * 1200;
+            document.getElementById('tick-sensex').innerText = `${sensex.toLocaleString('en-IN', {maximumFractionDigits: 2})} ${Math.random() > 0.5 ? '↑' : '↓'}`;
         }
 
-        setInterval(simulatePrices, 1000);
+        setInterval(updatePrices, 1000);
+
+        // Active Nav Scroll Listener
+        const sections = document.querySelectorAll('section[id]');
+        const navLinks = document.querySelectorAll('nav a[href^="#"]');
+
+        window.addEventListener('scroll', () => {
+            let current = '';
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                const sectionHeight = section.clientHeight;
+                if (pageYOffset >= (sectionTop - 200)) {
+                    current = section.getAttribute('id');
+                }
+            });
+
+            navLinks.forEach(link => {
+                link.classList.remove('active-nav');
+                if (link.getAttribute('href').includes(current)) {
+                    link.classList.add('active-nav');
+                }
+            });
+        });
     </script>
 </body>
 </html>
