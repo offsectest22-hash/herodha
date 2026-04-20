@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analytics Terminal | Alpha-Terminal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100;300;400;700;900&family=Syncopate:wght@400;700&display=swap');
+
+        :root {
+            --obsidian: #050505;
+            --emerald: #10B981;
+            --crimson: #EF4444;
+            --cyber-blue: #3B82F6;
+            --glass: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        .font-syncopate { font-family: 'Syncopate', sans-serif; }
+        body { font-family: 'Inter', sans-serif; background-color: var(--obsidian); color: white; }
+
+        .mesh-gradient {
+            background:
+                radial-gradient(at 0% 0%, rgba(16, 185, 129, 0.05) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(59, 130, 246, 0.05) 0px, transparent 50%);
+            background-size: 200% 200%;
+            animation: mesh-shift 15s ease infinite;
+        }
+
+        @keyframes mesh-shift {
+            0% { background-position: 0% 0%; }
+            50% { background-position: 100% 100%; }
+            100% { background-position: 0% 0%; }
+        }
+
+        .glass {
+            background: var(--glass);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+        }
+
+        .terminal-sidebar {
+            width: 320px;
+            height: calc(100vh - 80px);
+            position: fixed;
+            top: 80px;
+            left: 0;
+            overflow-y: auto;
+            border-right: 1px solid var(--glass-border);
+            z-index: 40;
+        }
+
+        .terminal-main {
+            margin-left: 320px;
+            padding: 24px;
+            padding-top: 104px;
+            min-height: 100vh;
+        }
+
+        /* Active state for navigation */
+        .active-nav {
+            color: white !important;
+            border-bottom: 2px solid var(--emerald);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.2); }
+
+        .price-up { color: var(--emerald); }
+        .price-down { color: var(--crimson); }
+
+        .chart-container {
+            height: 500px;
+            position: relative;
+        }
+
+        .indicator-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 16px;
+        }
+
+        @media (max-width: 1024px) {
+            .terminal-sidebar { display: none; }
+            .terminal-main { margin-left: 0; }
+        }
+    </style>
+</head>
+<body class="overflow-x-hidden">
+    <div class="mesh-gradient fixed inset-0 z-[-1]"></div>
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 glass border-b border-white/10">
+        <div class="max-w-full mx-auto px-6">
+            <div class="flex justify-between items-center h-20">
+                <div class="flex items-center gap-3">
+                    <a href="index.html" class="flex items-center gap-3">
+                        <div class="w-10 h-10 bg-[#10B981] rounded-xl flex items-center justify-center">
+                            <i data-lucide="terminal" class="text-black w-6 h-6"></i>
+                        </div>
+                        <span class="font-syncopate font-bold text-2xl tracking-tighter uppercase">Alpha<span class="text-[#10B981]">.</span>Terminal</span>
+                    </a>
+                </div>
+                <div class="hidden lg:flex items-center space-x-10 text-sm font-bold tracking-widest uppercase text-gray-400">
+                    <a href="index.html#market" class="hover:text-white transition-all">Market</a>
+                    <a href="watchlist.html" class="hover:text-white transition-all">Watchlist</a>
+                    <a href="analytics.html" class="active-nav py-7">Analytics</a>
+                    <a href="index.html#pricing" class="hover:text-white transition-all">Pro Access</a>
+                </div>
+                <div class="flex items-center gap-6">
+                    <div class="flex flex-col items-end">
+                        <span class="text-[10px] font-black text-emerald-500 tracking-widest uppercase">Live Connection</span>
+                        <span class="text-[10px] font-bold text-gray-500 uppercase">Latency: 2ms</span>
+                    </div>
+                    <div class="w-10 h-10 rounded-full glass border-white/20 flex items-center justify-center cursor-pointer">
+                        <i data-lucide="user" class="w-5 h-5 text-gray-400"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Sidebar: Asset Matrix -->
+    <aside class="terminal-sidebar glass bg-black/20">
+        <div class="p-6 border-b border-white/5">
+            <h3 class="font-syncopate font-bold text-xs tracking-widest uppercase text-gray-500 mb-4">Asset Matrix</h3>
+            <div class="relative">
+                <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500"></i>
+                <input type="text" placeholder="Search Assets..." class="w-full bg-white/5 border border-white/10 rounded-lg pl-10 pr-4 py-2 text-xs font-bold uppercase tracking-widest focus:outline-none focus:border-[#10B981]/50">
+            </div>
+        </div>
+        <div id="asset-list" class="divide-y divide-white/5">
+            <!-- Asset Item -->
+            <div class="p-4 hover:bg-white/5 cursor-pointer transition-colors active-asset bg-[#10B981]/5 border-l-2 border-[#10B981]">
+                <div class="flex justify-between items-start mb-1">
+                    <span class="font-syncopate font-bold text-sm tracking-tight">NIFTY 50</span>
+                    <span class="text-xs font-bold price-up" id="sidebar-nifty-price">24,852.15</span>
+                </div>
+                <div class="flex justify-between items-center">
+                    <span class="text-[10px] text-gray-500 font-black uppercase tracking-widest">NSE Index</span>
+                    <span class="text-[10px] font-bold price-up" id="sidebar-nifty-change">+1.24%</span>
+                </div>
+            </div>
+            <!-- More assets... -->
+            <div class="p-4 hover:bg-white/5 cursor-pointer transition-colors">
+                <div class="flex justify-between items-start mb-1">
+                    <span class="font-syncopate font-bold text-sm tracking-tight">SENSEX</span>
+                    <span class="text-xs font-bold price-up">81,342.10</span>
+                </div>
+                <div class="flex justify-between items-center">
+                    <span class="text-[10px] text-gray-500 font-black uppercase tracking-widest">BSE Index</span>
+                    <span class="text-[10px] font-bold price-up">+0.95%</span>
+                </div>
+            </div>
+            <div class="p-4 hover:bg-white/5 cursor-pointer transition-colors">
+                <div class="flex justify-between items-start mb-1">
+                    <span class="font-syncopate font-bold text-sm tracking-tight">RELIANCE</span>
+                    <span class="text-xs font-bold price-up">2,985.40</span>
+                </div>
+                <div class="flex justify-between items-center">
+                    <span class="text-[10px] text-gray-500 font-black uppercase tracking-widest">EQUITY</span>
+                    <span class="text-[10px] font-bold price-up">+1.45%</span>
+                </div>
+            </div>
+            <div class="p-4 hover:bg-white/5 cursor-pointer transition-colors">
+                <div class="flex justify-between items-start mb-1">
+                    <span class="font-syncopate font-bold text-sm tracking-tight">HDFC BANK</span>
+                    <span class="text-xs font-bold price-down">1,642.15</span>
+                </div>
+                <div class="flex justify-between items-center">
+                    <span class="text-[10px] text-gray-500 font-black uppercase tracking-widest">EQUITY</span>
+                    <span class="text-[10px] font-bold price-down">-0.82%</span>
+                </div>
+            </div>
+            <div class="p-4 hover:bg-white/5 cursor-pointer transition-colors">
+                <div class="flex justify-between items-start mb-1">
+                    <span class="font-syncopate font-bold text-sm tracking-tight">TCS</span>
+                    <span class="text-xs font-bold price-up">4,210.80</span>
+                </div>
+                <div class="flex justify-between items-center">
+                    <span class="text-[10px] text-gray-500 font-black uppercase tracking-widest">EQUITY</span>
+                    <span class="text-[10px] font-bold price-up">+2.10%</span>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Terminal Content -->
+    <main class="terminal-main">
+        <div class="max-w-7xl mx-auto">
+            <!-- Terminal Header -->
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 mb-8">
+                <div>
+                    <div class="flex items-center gap-4 mb-2">
+                        <h1 class="font-syncopate text-3xl font-black tracking-tighter">NIFTY 50</h1>
+                        <span class="px-2 py-1 rounded bg-[#10B981]/10 text-[#10B981] text-[10px] font-black uppercase tracking-widest border border-[#10B981]/20">Active</span>
+                    </div>
+                    <div class="flex items-center gap-6">
+                        <p class="text-4xl font-black tracking-tighter" id="main-price">24,852.15</p>
+                        <div class="flex flex-col">
+                            <span class="text-[#10B981] font-bold text-sm" id="main-change">+276.40 (1.24%)</span>
+                            <span class="text-[10px] text-gray-500 font-black uppercase tracking-widest">Market Open • 14:32:05</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 glass p-1 rounded-xl">
+                    <button class="px-4 py-2 rounded-lg text-[10px] font-black uppercase tracking-widest bg-white/10 text-white">1m</button>
+                    <button class="px-4 py-2 rounded-lg text-[10px] font-black uppercase tracking-widest hover:bg-white/5 text-gray-500">5m</button>
+                    <button class="px-4 py-2 rounded-lg text-[10px] font-black uppercase tracking-widest hover:bg-white/5 text-gray-500">1h</button>
+                    <button class="px-4 py-2 rounded-lg text-[10px] font-black uppercase tracking-widest hover:bg-white/5 text-gray-500">1d</button>
+                    <div class="w-px h-4 bg-white/10 mx-2"></div>
+                    <button class="p-2 rounded-lg hover:bg-white/5 text-gray-500"><i data-lucide="bar-chart-2" class="w-4 h-4"></i></button>
+                    <button class="p-2 rounded-lg hover:bg-white/5 text-gray-500"><i data-lucide="settings" class="w-4 h-4"></i></button>
+                </div>
+            </div>
+
+            <!-- Chart Area -->
+            <div class="glass rounded-[2rem] p-8 mb-8 border-white/5">
+                <div class="chart-container">
+                    <canvas id="mainTerminalChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Technical Intelligence Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <div class="indicator-card">
+                    <div class="flex justify-between items-center mb-4">
+                        <span class="text-[10px] font-black text-gray-500 uppercase tracking-[0.2em]">RSI (14)</span>
+                        <i data-lucide="activity" class="w-4 h-4 text-emerald-500"></i>
+                    </div>
+                    <div class="flex items-end gap-3">
+                        <span class="text-2xl font-black tracking-tight" id="rsi-val">64.25</span>
+                        <span class="text-[10px] font-bold text-gray-500 mb-1">NEUTRAL/BULLISH</span>
+                    </div>
+                    <div class="mt-4 h-1.5 w-full bg-white/5 rounded-full overflow-hidden">
+                        <div class="h-full bg-emerald-500" style="width: 64%"></div>
+                    </div>
+                </div>
+                <div class="indicator-card">
+                    <div class="flex justify-between items-center mb-4">
+                        <span class="text-[10px] font-black text-gray-500 uppercase tracking-[0.2em]">Volatility</span>
+                        <i data-lucide="zap" class="w-4 h-4 text-blue-500"></i>
+                    </div>
+                    <div class="flex items-end gap-3">
+                        <span class="text-2xl font-black tracking-tight">1.24%</span>
+                        <span class="text-[10px] font-bold text-gray-500 mb-1">STABLE</span>
+                    </div>
+                    <div class="mt-4 h-1.5 w-full bg-white/5 rounded-full overflow-hidden">
+                        <div class="h-full bg-blue-500" style="width: 30%"></div>
+                    </div>
+                </div>
+                <div class="indicator-card">
+                    <div class="flex justify-between items-center mb-4">
+                        <span class="text-[10px] font-black text-gray-500 uppercase tracking-[0.2em]">Volume 24h</span>
+                        <i data-lucide="layers" class="w-4 h-4 text-purple-500"></i>
+                    </div>
+                    <div class="flex items-end gap-3">
+                        <span class="text-2xl font-black tracking-tight">₹4.2T</span>
+                        <span class="text-[#10B981] text-[10px] font-bold mb-1">+15% ↑</span>
+                    </div>
+                    <div class="mt-4 h-1.5 w-full bg-white/5 rounded-full overflow-hidden">
+                        <div class="h-full bg-purple-500" style="width: 80%"></div>
+                    </div>
+                </div>
+                <div class="indicator-card">
+                    <div class="flex justify-between items-center mb-4">
+                        <span class="text-[10px] font-black text-gray-500 uppercase tracking-[0.2em]">Alpha Score</span>
+                        <i data-lucide="shield-check" class="w-4 h-4 text-emerald-500"></i>
+                    </div>
+                    <div class="flex items-end gap-3">
+                        <span class="text-2xl font-black tracking-tight">88/100</span>
+                        <span class="text-[10px] font-bold text-gray-500 mb-1">OPTIMIZED</span>
+                    </div>
+                    <div class="mt-4 h-1.5 w-full bg-white/5 rounded-full overflow-hidden">
+                        <div class="h-full bg-emerald-500" style="width: 88%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Lower Panels -->
+            <div class="grid lg:grid-cols-3 gap-8">
+                <!-- Order Flow -->
+                <div class="lg:col-span-2 glass rounded-[2rem] p-8 border-white/5">
+                    <h3 class="font-syncopate font-bold text-xs tracking-widest uppercase text-gray-500 mb-8">Live Order Flow</h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left">
+                            <thead>
+                                <tr class="text-[10px] font-black text-gray-500 uppercase tracking-widest border-b border-white/5">
+                                    <th class="pb-4">Execution Time</th>
+                                    <th class="pb-4">Price</th>
+                                    <th class="pb-4">Size</th>
+                                    <th class="pb-4">Type</th>
+                                    <th class="pb-4">Venue</th>
+                                </tr>
+                            </thead>
+                            <tbody id="order-flow-body" class="text-xs font-bold">
+                                <!-- JS Injected rows -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <!-- Correlation Matrix / Sentiment -->
+                <div class="glass rounded-[2rem] p-8 border-white/5">
+                    <h3 class="font-syncopate font-bold text-xs tracking-widest uppercase text-gray-500 mb-8">Intelligence Feed</h3>
+                    <div class="space-y-6">
+                        <div class="flex gap-4">
+                            <div class="w-10 h-10 rounded-lg bg-emerald-500/10 flex-shrink-0 flex items-center justify-center">
+                                <i data-lucide="trending-up" class="w-5 h-5 text-emerald-500"></i>
+                            </div>
+                            <div>
+                                <h4 class="text-xs font-black uppercase tracking-widest mb-1">Bullish Divergence</h4>
+                                <p class="text-[10px] text-gray-500 leading-relaxed uppercase">Nifty 15m RSI showing divergence. Probability of short-term reversal: 78%.</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-4">
+                            <div class="w-10 h-10 rounded-lg bg-blue-500/10 flex-shrink-0 flex items-center justify-center">
+                                <i data-lucide="globe" class="w-5 h-5 text-blue-500"></i>
+                            </div>
+                            <div>
+                                <h4 class="text-xs font-black uppercase tracking-widest mb-1">Institutional Flow</h4>
+                                <p class="text-[10px] text-gray-500 leading-relaxed uppercase">Large block trade detected in HDFCBANK (₹450Cr). Source: FII Hub.</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-4">
+                            <div class="w-10 h-10 rounded-lg bg-amber-500/10 flex-shrink-0 flex items-center justify-center">
+                                <i data-lucide="alert-triangle" class="w-5 h-5 text-amber-500"></i>
+                            </div>
+                            <div>
+                                <h4 class="text-xs font-black uppercase tracking-widest mb-1">Volatility Spike</h4>
+                                <p class="text-[10px] text-gray-500 leading-relaxed uppercase">Global VIX increasing. Recommending margin adjustments for overnight positions.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <button class="w-full mt-12 py-4 rounded-xl border border-white/10 text-[10px] font-black uppercase tracking-widest hover:bg-white/5 transition-all">Full Intel Report</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        lucide.createIcons();
+
+        // Constants
+        const EMERALD = '#10B981';
+        const CRIMSON = '#EF4444';
+
+        // Helper: Format Indian Currency
+        const formatIN = (val) => val.toLocaleString('en-IN', {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        });
+
+        // Initialize Main Chart
+        const ctx = document.getElementById('mainTerminalChart').getContext('2d');
+        const gradient = ctx.createLinearGradient(0, 0, 0, 500);
+        gradient.addColorStop(0, 'rgba(16, 185, 129, 0.15)');
+        gradient.addColorStop(1, 'rgba(16, 185, 129, 0)');
+
+        const mainChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: Array.from({length: 100}, (_, i) => ''),
+                datasets: [{
+                    label: 'Price',
+                    data: Array.from({length: 100}, () => 24800 + Math.random() * 100),
+                    borderColor: EMERALD,
+                    borderWidth: 2,
+                    pointRadius: 0,
+                    tension: 0.1,
+                    fill: true,
+                    backgroundColor: gradient
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: {
+                        grid: { color: 'rgba(255,255,255,0.02)' },
+                        ticks: { display: false }
+                    },
+                    y: {
+                        position: 'right',
+                        grid: { color: 'rgba(255,255,255,0.02)' },
+                        ticks: {
+                            color: '#555',
+                            font: { size: 10, weight: 'bold' },
+                            callback: (val) => formatIN(val)
+                        }
+                    }
+                }
+            }
+        });
+
+        // Simulation State
+        let currentPrice = 24852.15;
+        let basePrice = 24575.75;
+
+        const updateTerminal = () => {
+            const change = (Math.random() - 0.48) * 5;
+            currentPrice += change;
+
+            const diff = currentPrice - basePrice;
+            const perc = (diff / basePrice * 100).toFixed(2);
+
+            // Update UI
+            document.getElementById('main-price').innerText = formatIN(currentPrice);
+            document.getElementById('sidebar-nifty-price').innerText = formatIN(currentPrice);
+
+            const mainChangeEl = document.getElementById('main-change');
+            const sidebarChangeEl = document.getElementById('sidebar-nifty-change');
+
+            const changeText = `${diff > 0 ? '+' : ''}${formatIN(diff)} (${perc}%)`;
+            mainChangeEl.innerText = changeText;
+            sidebarChangeEl.innerText = `${perc}%`;
+
+            const colorClass = diff > 0 ? 'text-[#10B981]' : 'text-[#EF4444]';
+            mainChangeEl.className = `${colorClass} font-bold text-sm`;
+            sidebarChangeEl.className = `text-[10px] font-bold ${diff > 0 ? 'price-up' : 'price-down'}`;
+
+            // Update Chart
+            mainChart.data.datasets[0].data.shift();
+            mainChart.data.datasets[0].data.push(currentPrice);
+            mainChart.data.datasets[0].borderColor = diff > 0 ? EMERALD : CRIMSON;
+            mainChart.update('none');
+
+            // Update RSI simulation
+            const rsiVal = (60 + Math.random() * 10).toFixed(2);
+            document.getElementById('rsi-val').innerText = rsiVal;
+
+            // Order Flow Simulation
+            if (Math.random() > 0.7) {
+                injectOrderRow();
+            }
+        };
+
+        const injectOrderRow = () => {
+            const body = document.getElementById('order-flow-body');
+            const row = document.createElement('tr');
+            row.className = 'border-b border-white/[0.02] hover:bg-white/[0.02] transition-colors';
+
+            const isBuy = Math.random() > 0.4;
+            const size = (Math.random() * 500).toFixed(0);
+            const time = new Date().toLocaleTimeString('en-IN', { hour12: false });
+            const venues = ['NSE_COL', 'BSE_MAIN', 'ALPHA_POOL', 'FIX_INTERNAL'];
+            const venue = venues[Math.floor(Math.random() * venues.length)];
+
+            row.innerHTML = `
+                <td class="py-3 text-gray-500">${time}</td>
+                <td class="py-3 ${isBuy ? 'text-emerald-500' : 'text-red-500'}">${formatIN(currentPrice + (Math.random() - 0.5))}</td>
+                <td class="py-3">${size}</td>
+                <td class="py-3"><span class="px-2 py-0.5 rounded ${isBuy ? 'bg-emerald-500/10 text-emerald-500' : 'bg-red-500/10 text-red-500'}">${isBuy ? 'BUY' : 'SELL'}</span></td>
+                <td class="py-3 text-gray-500">${venue}</td>
+            `;
+
+            body.insertBefore(row, body.firstChild);
+            if (body.children.length > 10) body.lastChild.remove();
+        };
+
+        setInterval(updateTerminal, 1000);
+        // Initial rows
+        for(let i=0; i<8; i++) injectOrderRow();
+    </script>
+</body>
+</html>
