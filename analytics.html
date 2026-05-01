@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analytics | Alpha-Terminal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        obsidian: '#050505',
+                        emerald: {
+                            400: '#34d399',
+                            500: '#10B981',
+                            600: '#059669',
+                        },
+                        crimson: {
+                            DEFAULT: '#EF4444',
+                            400: '#f87171',
+                        },
+                        'cyber-blue': '#3B82F6',
+                    },
+                    fontFamily: {
+                        syncopate: ['Syncopate', 'sans-serif'],
+                        inter: ['Inter', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Syncopate:wght@400;700&display=swap');
+        :root { --obsidian: #050505; --emerald: #10B981; --crimson: #EF4444; --cyber-blue: #3B82F6; }
+        body { font-family: 'Inter', sans-serif; background-color: var(--obsidian); color: white; overflow: hidden; }
+        .font-syncopate { font-family: 'Syncopate', sans-serif; }
+        .glass { background: rgba(255, 255, 255, 0.03); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.1); }
+        .sidebar { width: 300px; height: calc(100vh - 64px); border-right: 1px solid rgba(255,255,255,0.1); }
+        .terminal-grid { display: grid; grid-template-columns: 300px 1fr; height: calc(100vh - 64px); }
+        .chart-main { height: 60%; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .indicator-sub { height: 40%; }
+        .asset-row:hover { background: rgba(255,255,255,0.05); }
+        .asset-active { background: rgba(16, 185, 129, 0.1); border-left: 3px solid var(--emerald); }
+    </style>
+</head>
+<body>
+    <!-- Nav -->
+    <nav class="h-16 glass border-b border-white/10 flex items-center justify-between px-6 z-50">
+        <div class="flex items-center gap-12">
+            <div class="flex items-center gap-3">
+                <a href="index.html" class="w-8 h-8 bg-emerald-500 rounded-lg flex items-center justify-center">
+                    <i data-lucide="activity" class="text-black w-5 h-5"></i>
+                </a>
+                <span class="font-syncopate font-bold text-lg tracking-tighter">ALPHA<span class="text-emerald-500">-</span>TERMINAL</span>
+            </div>
+            <div class="hidden md:flex items-center gap-8 text-[10px] font-black tracking-widest text-gray-500">
+                <a href="index.html#market" class="hover:text-white transition-colors">MARKET</a>
+                <a href="watchlist.html" class="hover:text-white transition-colors">WATCHLIST</a>
+                <a href="analytics.html" class="text-white">TERMINAL</a>
+            </div>
+        </div>
+        <div class="flex items-center gap-6">
+            <div class="flex items-center gap-2 px-3 py-1 bg-white/5 rounded-full border border-white/10">
+                <span class="w-2 h-2 bg-emerald-500 rounded-full animate-pulse"></span>
+                <span class="text-[10px] font-bold tracking-widest uppercase">Live Connection</span>
+            </div>
+            <button class="text-gray-400 hover:text-white"><i data-lucide="settings" class="w-5 h-5"></i></button>
+            <button class="text-gray-400 hover:text-white"><i data-lucide="user" class="w-5 h-5"></i></button>
+        </div>
+    </nav>
+
+    <div class="terminal-grid">
+        <!-- Sidebar -->
+        <aside class="sidebar glass overflow-y-auto">
+            <div class="p-4 border-b border-white/10">
+                <div class="relative">
+                    <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500"></i>
+                    <input type="text" placeholder="Search assets..." class="w-full bg-white/5 border border-white/10 rounded-lg py-2 pl-10 pr-4 text-sm focus:outline-none focus:border-emerald-500/50">
+                </div>
+            </div>
+            <div class="py-2">
+                <div class="asset-row asset-active p-4 flex justify-between items-center cursor-pointer">
+                    <div>
+                        <h4 class="font-bold text-sm">NIFTY 50</h4>
+                        <p class="text-[10px] text-gray-500 font-bold uppercase">Index</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-sm font-bold text-emerald-500">22,453.15</p>
+                        <p class="text-[10px] font-bold text-emerald-400">+1.24%</p>
+                    </div>
+                </div>
+                <div class="asset-row p-4 flex justify-between items-center cursor-pointer border-b border-white/5">
+                    <div>
+                        <h4 class="font-bold text-sm">RELIANCE</h4>
+                        <p class="text-[10px] text-gray-500 font-bold uppercase">Equity</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-sm font-bold text-emerald-500">2,945.30</p>
+                        <p class="text-[10px] font-bold text-emerald-400">+1.45%</p>
+                    </div>
+                </div>
+                <div class="asset-row p-4 flex justify-between items-center cursor-pointer border-b border-white/5">
+                    <div>
+                        <h4 class="font-bold text-sm">HDFC BANK</h4>
+                        <p class="text-[10px] text-gray-500 font-bold uppercase">Equity</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-sm font-bold text-crimson">1,532.15</p>
+                        <p class="text-[10px] font-bold text-crimson">-0.82%</p>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Workspace -->
+        <main class="overflow-hidden flex flex-col">
+            <!-- Toolbar -->
+            <div class="h-12 glass border-b border-white/10 flex items-center justify-between px-4">
+                <div class="flex items-center gap-4">
+                    <div class="flex gap-1">
+                        <button class="px-2 py-1 bg-white/5 hover:bg-white/10 rounded text-[10px] font-bold">1M</button>
+                        <button class="px-2 py-1 bg-emerald-500 text-black rounded text-[10px] font-bold">5M</button>
+                        <button class="px-2 py-1 bg-white/5 hover:bg-white/10 rounded text-[10px] font-bold">1H</button>
+                        <button class="px-2 py-1 bg-white/5 hover:bg-white/10 rounded text-[10px] font-bold">1D</button>
+                    </div>
+                    <div class="h-4 w-[1px] bg-white/10"></div>
+                    <div class="flex gap-2">
+                        <button class="p-1.5 hover:bg-white/5 rounded text-gray-400 hover:text-white"><i data-lucide="bar-chart-2" class="w-4 h-4"></i></button>
+                        <button class="p-1.5 hover:bg-white/5 rounded text-gray-400 hover:text-white"><i data-lucide="layers" class="w-4 h-4"></i></button>
+                    </div>
+                </div>
+                <div class="flex items-center gap-4">
+                    <div class="flex items-center gap-2">
+                        <span class="text-[10px] font-bold text-gray-500 uppercase">Price:</span>
+                        <span class="text-sm font-bold tabular-nums text-emerald-500" id="live-price">22,453.15</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex-grow flex flex-col bg-[#080808]">
+                <div class="chart-main p-4">
+                    <canvas id="mainChart"></canvas>
+                </div>
+                <div class="indicator-sub p-4 border-t border-white/10 relative">
+                    <div class="absolute top-4 left-6 z-10 flex items-center gap-2">
+                        <span class="text-[10px] font-black text-gray-500 uppercase tracking-widest">Relative Strength (RSI 14)</span>
+                        <span id="rsi-val" class="text-xs font-bold text-cyber-blue">64.28</span>
+                    </div>
+                    <canvas id="rsiChart"></canvas>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        lucide.createIcons();
+
+        const mainCtx = document.getElementById('mainChart').getContext('2d');
+        const rsiCtx = document.getElementById('rsiChart').getContext('2d');
+
+        const mainChart = new Chart(mainCtx, {
+            type: 'line',
+            data: {
+                labels: Array.from({length: 50}, (_, i) => i),
+                datasets: [{
+                    data: Array.from({length: 50}, () => 22400 + Math.random() * 100),
+                    borderColor: '#10B981',
+                    borderWidth: 2,
+                    pointRadius: 0,
+                    tension: 0.1,
+                    fill: true,
+                    backgroundColor: (ctx) => {
+                        const gradient = ctx.chart.ctx.createLinearGradient(0, 0, 0, 400);
+                        gradient.addColorStop(0, 'rgba(16, 185, 129, 0.1)');
+                        gradient.addColorStop(1, 'rgba(16, 185, 129, 0)');
+                        return gradient;
+                    }
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: { display: false },
+                    y: {
+                        position: 'right',
+                        grid: { color: 'rgba(255,255,255,0.03)' },
+                        ticks: { color: '#666', font: { size: 10 } }
+                    }
+                }
+            }
+        });
+
+        const rsiChart = new Chart(rsiCtx, {
+            type: 'line',
+            data: {
+                labels: Array.from({length: 50}, (_, i) => i),
+                datasets: [{
+                    data: Array.from({length: 50}, () => 40 + Math.random() * 30),
+                    borderColor: '#3B82F6',
+                    borderWidth: 1.5,
+                    pointRadius: 0,
+                    tension: 0.4,
+                    fill: false
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: { display: false },
+                    y: {
+                        position: 'right',
+                        min: 0, max: 100,
+                        grid: { color: 'rgba(255,255,255,0.03)' },
+                        ticks: { stepSize: 30, color: '#444', font: { size: 9 } }
+                    }
+                }
+            }
+        });
+
+        function updateTerminal() {
+            const price = 22400 + Math.random() * 100;
+            document.getElementById('live-price').innerText = price.toLocaleString('en-IN', {minimumFractionDigits: 2});
+
+            mainChart.data.datasets[0].data.shift();
+            mainChart.data.datasets[0].data.push(price);
+            mainChart.update('none');
+
+            const rsi = 30 + Math.random() * 40;
+            document.getElementById('rsi-val').innerText = rsi.toFixed(2);
+            rsiChart.data.datasets[0].data.shift();
+            rsiChart.data.datasets[0].data.push(rsi);
+            rsiChart.update('none');
+        }
+
+        setInterval(updateTerminal, 1000);
+    </script>
+</body>
+</html>
