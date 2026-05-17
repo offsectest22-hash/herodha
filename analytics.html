@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Technical Intelligence | Alpha-Terminal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        obsidian: '#050505',
+                        emerald: { 500: '#10B981', 600: '#059669' },
+                        crimson: '#EF4444',
+                        cyberblue: '#3B82F6',
+                    },
+                    fontFamily: {
+                        syncopate: ['Syncopate', 'sans-serif'],
+                        inter: ['Inter', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Syncopate:wght@400;700&display=swap');
+        body { background-color: #050505; color: white; font-family: 'Inter', sans-serif; }
+        .glass { background: rgba(255, 255, 255, 0.02); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.05); }
+        .sidebar-item:hover { background: rgba(255, 255, 255, 0.05); }
+        .active-sidebar { background: rgba(16, 185, 129, 0.1); border-left: 3px solid #10B981; }
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-thumb { background: #333; border-radius: 10px; }
+    </style>
+</head>
+<body class="h-screen overflow-hidden flex flex-col">
+    <!-- Navigation -->
+    <nav class="h-16 glass flex items-center justify-between px-6 border-b border-white/5 shrink-0 z-50">
+        <div class="flex items-center gap-8">
+            <a href="index.html" class="flex items-center gap-3">
+                <div class="w-8 h-8 bg-emerald-500 rounded-lg flex items-center justify-center">
+                    <i data-lucide="zap" class="text-black w-5 h-5 fill-current"></i>
+                </div>
+                <span class="font-syncopate font-bold text-sm tracking-tighter">ALPHA-TERMINAL</span>
+            </a>
+            <div class="flex gap-4">
+                <span class="text-xs font-bold text-gray-500 bg-white/5 px-3 py-1 rounded">NIFTY: <span class="text-emerald-500" id="header-nifty">22,453.15</span></span>
+                <span class="text-xs font-bold text-gray-500 bg-white/5 px-3 py-1 rounded">SENSEX: <span class="text-emerald-500" id="header-sensex">73,738.45</span></span>
+            </div>
+        </div>
+        <div class="flex items-center gap-4">
+            <div class="flex items-center gap-2 text-xs font-bold text-emerald-500">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                LIVE CONNECTION
+            </div>
+            <button class="w-8 h-8 rounded-full glass flex items-center justify-center hover:bg-white/5 transition-colors">
+                <i data-lucide="settings" class="w-4 h-4 text-gray-400"></i>
+            </button>
+        </div>
+    </nav>
+
+    <div class="flex flex-1 overflow-hidden">
+        <!-- Sidebar -->
+        <aside class="w-64 glass border-r border-white/5 flex flex-col shrink-0">
+            <div class="p-4 border-b border-white/5">
+                <div class="relative">
+                    <i data-lucide="search" class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-500"></i>
+                    <input type="text" placeholder="Search Assets..." class="w-full bg-white/5 border border-white/10 rounded-lg py-2 pl-10 pr-4 text-xs font-bold focus:outline-none focus:border-emerald-500/50">
+                </div>
+            </div>
+            <div class="flex-1 overflow-y-auto py-2">
+                <div class="px-4 py-2 text-[10px] font-black text-gray-500 tracking-widest uppercase">Indices</div>
+                <div class="sidebar-item active-sidebar px-4 py-3 flex justify-between items-center cursor-pointer">
+                    <span class="text-xs font-bold">NIFTY 50</span>
+                    <span class="text-xs font-black text-emerald-500">+1.2%</span>
+                </div>
+                <div class="sidebar-item px-4 py-3 flex justify-between items-center cursor-pointer">
+                    <span class="text-xs font-bold">BANK NIFTY</span>
+                    <span class="text-xs font-black text-crimson">-0.4%</span>
+                </div>
+                <div class="px-4 py-2 mt-4 text-[10px] font-black text-gray-500 tracking-widest uppercase">Equities</div>
+                <div class="sidebar-item px-4 py-3 flex justify-between items-center cursor-pointer">
+                    <span class="text-xs font-bold">RELIANCE</span>
+                    <span class="text-xs font-black text-emerald-500">+1.4%</span>
+                </div>
+                <div class="sidebar-item px-4 py-3 flex justify-between items-center cursor-pointer">
+                    <span class="text-xs font-bold">TCS</span>
+                    <span class="text-xs font-black text-emerald-500">+2.1%</span>
+                </div>
+                <div class="sidebar-item px-4 py-3 flex justify-between items-center cursor-pointer">
+                    <span class="text-xs font-bold">HDFC BANK</span>
+                    <span class="text-xs font-black text-crimson">-0.8%</span>
+                </div>
+                <div class="sidebar-item px-4 py-3 flex justify-between items-center cursor-pointer">
+                    <span class="text-xs font-bold">INFY</span>
+                    <span class="text-xs font-black text-emerald-500">+0.9%</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Workspace -->
+        <main class="flex-1 overflow-y-auto p-6 bg-obsidian">
+            <div class="flex justify-between items-center mb-6">
+                <div>
+                    <h2 class="font-syncopate text-2xl font-bold">NIFTY 50 <span class="text-emerald-500">LIVE</span></h2>
+                    <p class="text-xs font-bold text-gray-500 mt-1">NSE INDEX • NATIONAL STOCK EXCHANGE OF INDIA</p>
+                </div>
+                <div class="flex gap-2">
+                    <button class="px-4 py-2 bg-white/5 rounded-lg text-xs font-black hover:bg-white/10">1M</button>
+                    <button class="px-4 py-2 bg-emerald-500 text-black rounded-lg text-xs font-black">5M</button>
+                    <button class="px-4 py-2 bg-white/5 rounded-lg text-xs font-black hover:bg-white/10">15M</button>
+                    <button class="px-4 py-2 bg-white/5 rounded-lg text-xs font-black hover:bg-white/10">1H</button>
+                </div>
+            </div>
+
+            <!-- Chart Matrix -->
+            <div class="grid lg:grid-cols-3 gap-6 h-[500px]">
+                <div class="lg:col-span-2 glass rounded-3xl p-6 relative">
+                    <div class="flex justify-between items-center mb-4">
+                        <span class="text-xs font-black text-gray-500 tracking-widest uppercase">Price Action</span>
+                        <div class="flex gap-4">
+                            <span class="text-[10px] font-bold text-emerald-500">O: 22,410.00</span>
+                            <span class="text-[10px] font-bold text-emerald-500">H: 22,480.00</span>
+                            <span class="text-[10px] font-bold text-crimson">L: 22,390.00</span>
+                        </div>
+                    </div>
+                    <canvas id="mainChart"></canvas>
+                </div>
+                <div class="flex flex-col gap-6">
+                    <div class="flex-1 glass rounded-3xl p-6 flex flex-col">
+                        <span class="text-xs font-black text-gray-500 tracking-widest uppercase mb-4">RSI (14)</span>
+                        <div class="flex-1 flex flex-col justify-center items-center">
+                            <span class="text-5xl font-black text-emerald-500" id="rsi-val">64.2</span>
+                            <span class="text-[10px] font-black text-emerald-500/50 uppercase mt-2">Bullish Momentum</span>
+                        </div>
+                        <div class="h-16 w-full mt-4">
+                            <canvas id="rsiChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="flex-1 glass rounded-3xl p-6">
+                        <span class="text-xs font-black text-gray-500 tracking-widest uppercase mb-4">Order Flow Pulse</span>
+                        <div class="space-y-4">
+                            <div class="flex justify-between items-center">
+                                <span class="text-xs font-bold text-gray-400">Buy Pressure</span>
+                                <span class="text-xs font-black text-emerald-500">62%</span>
+                            </div>
+                            <div class="w-full h-1.5 bg-white/5 rounded-full overflow-hidden flex">
+                                <div class="h-full bg-emerald-500" style="width: 62%"></div>
+                                <div class="h-full bg-crimson" style="width: 38%"></div>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="text-xs font-bold text-gray-400">Sell Pressure</span>
+                                <span class="text-xs font-black text-crimson">38%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bottom Stats -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-6 mt-6">
+                <div class="glass p-5 rounded-2xl">
+                    <p class="text-[10px] font-black text-gray-500 tracking-widest uppercase mb-2">Volume (24h)</p>
+                    <p class="text-xl font-black">2.4B</p>
+                </div>
+                <div class="glass p-5 rounded-2xl">
+                    <p class="text-[10px] font-black text-gray-500 tracking-widest uppercase mb-2">Volatility</p>
+                    <p class="text-xl font-black text-crimson">High (1.2%)</p>
+                </div>
+                <div class="glass p-5 rounded-2xl">
+                    <p class="text-[10px] font-black text-gray-500 tracking-widest uppercase mb-2">Market Cap</p>
+                    <p class="text-xl font-black">₹142.5T</p>
+                </div>
+                <div class="glass p-5 rounded-2xl">
+                    <p class="text-[10px] font-black text-gray-500 tracking-widest uppercase mb-2">AD Ratio</p>
+                    <p class="text-xl font-black text-emerald-500">2.1</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        // Main Price Chart
+        const mainCtx = document.getElementById('mainChart').getContext('2d');
+        let priceData = Array.from({length: 30}, () => 22400 + Math.random() * 80);
+
+        const mainChart = new Chart(mainCtx, {
+            type: 'line',
+            data: {
+                labels: Array.from({length: 30}, (_, i) => i),
+                datasets: [{
+                    data: priceData,
+                    borderColor: '#10B981',
+                    borderWidth: 2,
+                    pointRadius: 0,
+                    tension: 0.1,
+                    fill: true,
+                    backgroundColor: 'rgba(16, 185, 129, 0.05)'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: { grid: { color: 'rgba(255,255,255,0.03)' }, ticks: { display: false } },
+                    y: { grid: { color: 'rgba(255,255,255,0.03)' }, ticks: { color: '#666', font: { size: 10, weight: 'bold' } } }
+                }
+            }
+        });
+
+        // RSI Chart
+        const rsiCtx = document.getElementById('rsiChart').getContext('2d');
+        let rsiData = Array.from({length: 20}, () => 40 + Math.random() * 30);
+
+        const rsiChart = new Chart(rsiCtx, {
+            type: 'line',
+            data: {
+                labels: Array.from({length: 20}, (_, i) => i),
+                datasets: [{
+                    data: rsiData,
+                    borderColor: '#3B82F6',
+                    borderWidth: 2,
+                    pointRadius: 0,
+                    tension: 0.4,
+                    fill: false
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: { x: { display: false }, y: { display: false, min: 0, max: 100 } }
+            }
+        });
+
+        function simulateAnalytics() {
+            // Price Update
+            const lastPrice = mainChart.data.datasets[0].data[mainChart.data.datasets[0].data.length - 1];
+            const newPrice = lastPrice + (Math.random() - 0.48) * 5;
+            mainChart.data.datasets[0].data.shift();
+            mainChart.data.datasets[0].data.push(newPrice);
+            mainChart.update('none');
+
+            // Header Updates
+            document.getElementById('header-nifty').innerText = newPrice.toLocaleString('en-IN', {minimumFractionDigits: 2});
+
+            // RSI Update
+            const currentRsi = parseFloat(document.getElementById('rsi-val').innerText);
+            const deltaRsi = (Math.random() - 0.48) * 2;
+            const newRsi = Math.min(100, Math.max(0, currentRsi + deltaRsi));
+            document.getElementById('rsi-val').innerText = newRsi.toFixed(1);
+
+            rsiChart.data.datasets[0].data.shift();
+            rsiChart.data.datasets[0].data.push(newRsi);
+            rsiChart.update('none');
+        }
+
+        setInterval(simulateAnalytics, 1000);
+    </script>
+</body>
+</html>
