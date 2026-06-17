@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Watchlist | Alpha-Terminal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        obsidian: '#050505',
+                        emerald: '#10B981',
+                        crimson: '#EF4444',
+                        'cyber-blue': '#3B82F6',
+                    },
+                    fontFamily: {
+                        syncopate: ['Syncopate', 'sans-serif'],
+                        inter: ['Inter', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Syncopate:wght@400;700&display=swap');
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #050505;
+            color: white;
+            overflow-x: hidden;
+        }
+
+        .glass {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .mesh-gradient {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background:
+                radial-gradient(at 0% 0%, rgba(59, 130, 246, 0.1) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(16, 185, 129, 0.05) 0px, transparent 50%);
+        }
+
+        .price-flash-up {
+            animation: flash-green 1s ease-out;
+        }
+        .price-flash-down {
+            animation: flash-red 1s ease-out;
+        }
+
+        @keyframes flash-green {
+            0% { background: rgba(16, 185, 129, 0.2); }
+            100% { background: transparent; }
+        }
+        @keyframes flash-red {
+            0% { background: rgba(239, 68, 68, 0.2); }
+            100% { background: transparent; }
+        }
+
+        .btn-primary {
+            background: #10B981;
+            color: #050505;
+            transition: all 0.3s ease;
+        }
+        .btn-primary:hover {
+            box-shadow: 0 0 20px rgba(16, 185, 129, 0.4);
+        }
+
+        .news-card {
+            border-left: 2px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+        .news-card:hover {
+            border-left-color: #10B981;
+            background: rgba(16, 185, 129, 0.05);
+        }
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #050505; }
+        ::-webkit-scrollbar-thumb { background: #222; border-radius: 10px; }
+    </style>
+</head>
+<body class="selection:bg-emerald/30">
+    <div class="mesh-gradient"></div>
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 glass border-b border-white/5">
+        <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+            <a href="index.html" class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-emerald rounded-xl flex items-center justify-center">
+                    <i data-lucide="activity" class="text-obsidian w-6 h-6"></i>
+                </div>
+                <span class="font-syncopate font-bold text-2xl tracking-tighter uppercase">ALPHA-TERMINAL</span>
+            </a>
+
+            <div class="hidden lg:flex items-center gap-10 text-sm font-semibold tracking-wider text-white/60 uppercase">
+                <a href="index.html#market" class="hover:text-white transition-colors">Market</a>
+                <a href="watchlist.html" class="text-white border-b-2 border-emerald pb-1">Watchlist</a>
+                <a href="analytics.html" class="hover:text-white transition-colors">Analytics</a>
+                <a href="index.html#pricing" class="hover:text-white transition-colors">Pricing</a>
+            </div>
+
+            <div class="flex items-center gap-6">
+                <a href="analytics.html" class="btn-primary px-6 py-3 rounded-xl font-black text-xs uppercase tracking-widest">
+                    Live Terminal
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="pt-32 pb-20 max-w-7xl mx-auto px-6">
+        <!-- Header & Search -->
+        <div class="flex flex-col md:flex-row justify-between items-center gap-8 mb-12">
+            <div>
+                <h1 class="font-syncopate text-4xl font-bold mb-2">OPERATIONAL <span class="text-emerald">MATRIX</span></h1>
+                <p class="text-white/30 text-sm font-bold tracking-[0.2em] uppercase">Global Asset Watchlist • Real-time</p>
+            </div>
+            <div class="relative w-full md:w-96">
+                <i data-lucide="search" class="absolute left-4 top-1/2 -translate-y-1/2 text-white/20 w-5 h-5"></i>
+                <input type="text" id="assetSearch" placeholder="Search Assets (e.g. RELIANCE, NIFTY)..."
+                    class="w-full bg-white/5 border border-white/10 rounded-2xl py-4 pl-12 pr-6 text-sm focus:outline-none focus:border-emerald/50 transition-all">
+            </div>
+        </div>
+
+        <!-- Matrix & News Grid -->
+        <div class="grid lg:grid-cols-4 gap-12 items-start">
+            <!-- Watchlist Table -->
+            <div class="lg:col-span-3 glass rounded-[2.5rem] border-white/5 overflow-hidden">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="border-b border-white/5 bg-white/[0.02]">
+                            <th class="px-8 py-6 text-[10px] font-black uppercase tracking-[0.2em] text-white/30">Asset</th>
+                            <th class="px-8 py-6 text-[10px] font-black uppercase tracking-[0.2em] text-white/30 text-right">Price</th>
+                            <th class="px-8 py-6 text-[10px] font-black uppercase tracking-[0.2em] text-white/30 text-right">Change</th>
+                            <th class="px-8 py-6 text-[10px] font-black uppercase tracking-[0.2em] text-white/30 text-right">High/Low</th>
+                            <th class="px-8 py-6 text-[10px] font-black uppercase tracking-[0.2em] text-white/30 w-48">Trend</th>
+                            <th class="px-8 py-6 text-[10px] font-black uppercase tracking-[0.2em] text-white/30 text-right text-white/0">...</th>
+                        </tr>
+                    </thead>
+                    <tbody id="watchlistTableBody">
+                        <!-- Rows generated by JS -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Institutional News -->
+            <aside class="space-y-8">
+                <div>
+                    <h3 class="font-syncopate text-xs font-black tracking-[0.3em] uppercase text-emerald mb-6">Institutional Feed</h3>
+                    <div class="space-y-4">
+                        <div class="news-card p-4 rounded-r-xl glass border-white/5">
+                            <span class="text-[8px] font-black text-white/20 uppercase tracking-widest block mb-2">2m ago • Reuters</span>
+                            <p class="text-xs font-bold leading-relaxed">RELIANCE: Q3 Earnings exceed consensus by 4.2%.</p>
+                        </div>
+                        <div class="news-card p-4 rounded-r-xl glass border-white/5">
+                            <span class="text-[8px] font-black text-white/20 uppercase tracking-widest block mb-2">15m ago • Bloomberg</span>
+                            <p class="text-xs font-bold leading-relaxed">RBI maintains status quo on Repo Rate at 6.50%.</p>
+                        </div>
+                        <div class="news-card p-4 rounded-r-xl glass border-white/5">
+                            <span class="text-[8px] font-black text-white/20 uppercase tracking-widest block mb-2">40m ago • NSE</span>
+                            <p class="text-xs font-bold leading-relaxed">Nifty 50 volatility index (VIX) drops 2.5% intraday.</p>
+                        </div>
+                        <div class="news-card p-4 rounded-r-xl glass border-white/5 opacity-50">
+                            <span class="text-[8px] font-black text-white/20 uppercase tracking-widest block mb-2">1h ago • Alpha Desk</span>
+                            <p class="text-xs font-bold leading-relaxed">Large block deal detected in HDFCBANK: 1.2M shares.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass p-6 rounded-3xl border-emerald/20 bg-emerald/5">
+                    <p class="text-[10px] font-black text-emerald uppercase tracking-widest mb-2">Terminal Tip</p>
+                    <p class="text-xs font-medium text-white/60">Press '/' to quickly focus the asset search matrix.</p>
+                </div>
+            </aside>
+        </div>
+    </main>
+
+    <script>
+        lucide.createIcons();
+
+        const STOCKS = [
+            { symbol: 'RELIANCE', name: 'Reliance Industries', price: 2945.30, change: 1.45, high: 2960.00, low: 2910.00 },
+            { symbol: 'HDFCBANK', name: 'HDFC Bank Ltd', price: 1532.15, change: -0.82, high: 1545.00, low: 1520.00 },
+            { symbol: 'TCS', name: 'Tata Consultancy', price: 3892.40, change: 2.10, high: 3910.00, low: 3850.00 },
+            { symbol: 'INFY', name: 'Infosys Limited', price: 1420.50, change: -1.25, high: 1440.00, low: 1410.00 },
+            { symbol: 'ICICIBANK', name: 'ICICI Bank Ltd', price: 1085.20, change: 0.75, high: 1095.00, low: 1075.00 },
+            { symbol: 'SBIN', name: 'State Bank of India', price: 765.40, change: 1.15, high: 770.00, low: 755.00 },
+            { symbol: 'BHARTIARTL', name: 'Bharti Airtel Ltd', price: 1210.00, change: 0.30, high: 1220.00, low: 1200.00 },
+            { symbol: 'WIPRO', name: 'Wipro Limited', price: 485.30, change: -2.40, high: 495.00, low: 480.00 },
+            { symbol: 'NIFTY 50', name: 'NSE Index', price: 22453.15, change: 1.24, high: 22500.00, low: 22350.00 },
+            { symbol: 'SENSEX', name: 'BSE Index', price: 73738.45, change: 0.88, high: 74000.00, low: 73500.00 }
+        ];
+
+        function renderTable(filter = '') {
+            const tbody = document.getElementById('watchlistTableBody');
+            const filtered = STOCKS.filter(s =>
+                s.symbol.toLowerCase().includes(filter.toLowerCase()) ||
+                s.name.toLowerCase().includes(filter.toLowerCase())
+            );
+
+            tbody.innerHTML = filtered.map(stock => `
+                <tr class="border-b border-white/5 hover:bg-white/[0.02] transition-colors group" id="row-${stock.symbol}">
+                    <td class="px-8 py-6">
+                        <div class="flex items-center gap-4">
+                            <div class="w-10 h-10 rounded-lg bg-white/5 flex items-center justify-center font-bold text-xs text-white/40 group-hover:text-emerald transition-colors">
+                                ${stock.symbol.substring(0,2)}
+                            </div>
+                            <div>
+                                <p class="font-bold text-sm">${stock.symbol}</p>
+                                <p class="text-[10px] font-bold text-white/20 uppercase tracking-widest">${stock.name}</p>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="px-8 py-6 text-right">
+                        <p class="font-syncopate font-bold text-sm price-val" data-symbol="${stock.symbol}">₹${stock.price.toLocaleString('en-IN', {minimumFractionDigits: 2})}</p>
+                    </td>
+                    <td class="px-8 py-6 text-right">
+                        <p class="text-xs font-black ${stock.change >= 0 ? 'text-emerald' : 'text-crimson'}">
+                            ${stock.change >= 0 ? '+' : ''}${stock.change.toFixed(2)}%
+                        </p>
+                    </td>
+                    <td class="px-8 py-6 text-right">
+                        <p class="text-[10px] font-bold text-white/40 tracking-wider">H: ${stock.high.toLocaleString('en-IN')}</p>
+                        <p class="text-[10px] font-bold text-white/40 tracking-wider">L: ${stock.low.toLocaleString('en-IN')}</p>
+                    </td>
+                    <td class="px-8 py-6">
+                        <div class="h-8 w-32">
+                            <canvas class="sparkline-canvas" data-color="${stock.change >= 0 ? '#10B981' : '#EF4444'}"></canvas>
+                        </div>
+                    </td>
+                    <td class="px-8 py-6 text-right">
+                        <button class="w-8 h-8 rounded-lg border border-white/10 flex items-center justify-center hover:border-emerald hover:text-emerald transition-all">
+                            <i data-lucide="plus" class="w-4 h-4"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+
+            lucide.createIcons();
+            initSparklines();
+        }
+
+        function initSparklines() {
+            document.querySelectorAll('.sparkline-canvas').forEach(canvas => {
+                const color = canvas.dataset.color;
+                new Chart(canvas.getContext('2d'), {
+                    type: 'line',
+                    data: {
+                        labels: Array.from({length: 10}, (_, i) => i),
+                        datasets: [{
+                            data: Array.from({length: 10}, () => Math.random() * 100),
+                            borderColor: color,
+                            borderWidth: 2,
+                            pointRadius: 0,
+                            tension: 0.4,
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: { x: { display: false }, y: { display: false } }
+                    }
+                });
+            });
+        }
+
+        // Search logic
+        document.getElementById('assetSearch').addEventListener('input', (e) => {
+            renderTable(e.target.value);
+        });
+
+        // Keyboard shortcuts
+        window.addEventListener('keydown', (e) => {
+            if (e.key === '/') {
+                e.preventDefault();
+                document.getElementById('assetSearch').focus();
+            }
+        });
+
+        // Price simulation
+        setInterval(() => {
+            STOCKS.forEach(stock => {
+                const change = (Math.random() - 0.5) * 2;
+                const oldPrice = stock.price;
+                stock.price += change;
+
+                const el = document.querySelector(`.price-val[data-symbol="${stock.symbol}"]`);
+                if (el) {
+                    el.innerText = `₹${stock.price.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+                    const row = document.getElementById(`row-${stock.symbol}`);
+                    row.classList.remove('price-flash-up', 'price-flash-down');
+                    void row.offsetWidth; // Trigger reflow
+                    row.classList.add(change >= 0 ? 'price-flash-up' : 'price-flash-down');
+                }
+            });
+        }, 2000);
+
+        renderTable();
+    </script>
+</body>
+</html>
