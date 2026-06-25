@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Watchlist | Alpha-Terminal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        obsidian: '#050505',
+                        emerald: {
+                            500: '#10B981',
+                            600: '#059669',
+                        },
+                        crimson: '#EF4444',
+                        cyber: '#3B82F6',
+                    },
+                    fontFamily: {
+                        syncopate: ['Syncopate', 'sans-serif'],
+                        inter: ['Inter', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Syncopate:wght@400;700&display=swap');
+
+        :root {
+            --obsidian: #050505;
+            --emerald: #10B981;
+            --crimson: #EF4444;
+            --cyber-blue: #3B82F6;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            background-color: var(--obsidian);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            color: white;
+            background: var(--obsidian);
+        }
+
+        .glass {
+            background: rgba(255, 255, 255, 0.02);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .watchlist-grid {
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            gap: 24px;
+            height: calc(100vh - 120px);
+        }
+
+        .stock-row {
+            transition: all 0.2s ease;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+        }
+
+        .stock-row:hover {
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: var(--obsidian); }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body class="bg-obsidian min-h-screen px-6">
+    <!-- Navigation -->
+    <nav class="w-full z-50 py-8 flex justify-between items-center">
+        <a href="index.html" class="flex items-center gap-3">
+            <div class="w-10 h-10 bg-emerald-500 rounded-xl flex items-center justify-center shadow-[0_0_20px_rgba(16,185,129,0.3)]">
+                <i data-lucide="terminal" class="text-black w-6 h-6"></i>
+            </div>
+            <span class="font-syncopate font-bold text-xl tracking-tighter uppercase">Alpha<span class="text-emerald-500">-</span>Terminal</span>
+        </a>
+        <div class="flex items-center gap-6">
+            <div class="relative">
+                <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 text-white/30 w-4 h-4"></i>
+                <input type="text" id="assetSearch" placeholder="Search Assets..." class="bg-white/5 border border-white/10 rounded-full py-2 pl-10 pr-4 text-xs font-bold focus:outline-none focus:border-emerald-500/50 w-64 transition-all">
+            </div>
+            <a href="analytics.html" class="glass px-6 py-2 rounded-lg text-[10px] font-black tracking-widest uppercase border-emerald-500/20 text-emerald-500 hover:bg-emerald-500/5 transition-all">
+                Analytics Terminal
+            </a>
+        </div>
+    </nav>
+
+    <div class="watchlist-grid">
+        <!-- Watchlist Table -->
+        <main class="glass rounded-[2rem] border-white/5 overflow-hidden flex flex-col">
+            <div class="p-8 border-b border-white/5 flex justify-between items-center">
+                <h2 class="font-syncopate text-lg font-bold tracking-tight">OPERATIONAL MATRIX</h2>
+                <div class="flex gap-4">
+                    <span class="text-[10px] font-black tracking-widest text-white/30 uppercase">Sort: Alpha</span>
+                    <i data-lucide="filter" class="w-4 h-4 text-white/30"></i>
+                </div>
+            </div>
+            <div class="flex-grow overflow-y-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead class="sticky top-0 bg-obsidian/80 backdrop-blur-md z-10">
+                        <tr class="text-[10px] font-black tracking-widest text-white/30 uppercase">
+                            <th class="px-8 py-4">Symbol</th>
+                            <th class="px-8 py-4">LTP (₹)</th>
+                            <th class="px-8 py-4">Change (%)</th>
+                            <th class="px-8 py-4">Volume</th>
+                            <th class="px-8 py-4 text-right">Activity</th>
+                        </tr>
+                    </thead>
+                    <tbody id="watchlistBody">
+                        <!-- Rows -->
+                        <tr class="stock-row group cursor-pointer">
+                            <td class="px-8 py-6">
+                                <div class="flex items-center gap-4">
+                                    <div class="w-8 h-8 rounded-lg bg-blue-500/10 flex items-center justify-center text-blue-400 font-bold text-xs">R</div>
+                                    <div>
+                                        <p class="font-bold text-sm">RELIANCE</p>
+                                        <p class="text-[10px] text-white/30 uppercase tracking-tighter">Reliance Industries</p>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="px-8 py-6 font-mono text-sm tabular-nums price-cell">2,945.30</td>
+                            <td class="px-8 py-6 text-sm font-bold text-emerald-500">+1.45%</td>
+                            <td class="px-8 py-6 text-sm text-white/40">12.4M</td>
+                            <td class="px-8 py-6 text-right">
+                                <div class="inline-block w-16 h-6"><canvas id="mini-chart-reliance"></canvas></div>
+                            </td>
+                        </tr>
+                        <tr class="stock-row group cursor-pointer">
+                            <td class="px-8 py-6">
+                                <div class="flex items-center gap-4">
+                                    <div class="w-8 h-8 rounded-lg bg-red-500/10 flex items-center justify-center text-red-400 font-bold text-xs">H</div>
+                                    <div>
+                                        <p class="font-bold text-sm">HDFC BANK</p>
+                                        <p class="text-[10px] text-white/30 uppercase tracking-tighter">HDFC Bank Ltd</p>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="px-8 py-6 font-mono text-sm tabular-nums price-cell">1,532.15</td>
+                            <td class="px-8 py-6 text-sm font-bold text-crimson">-0.82%</td>
+                            <td class="px-8 py-6 text-sm text-white/40">8.2M</td>
+                            <td class="px-8 py-6 text-right">
+                                <div class="inline-block w-16 h-6"><canvas id="mini-chart-hdfc"></canvas></div>
+                            </td>
+                        </tr>
+                        <tr class="stock-row group cursor-pointer">
+                            <td class="px-8 py-6">
+                                <div class="flex items-center gap-4">
+                                    <div class="w-8 h-8 rounded-lg bg-purple-500/10 flex items-center justify-center text-purple-400 font-bold text-xs">T</div>
+                                    <div>
+                                        <p class="font-bold text-sm">TCS</p>
+                                        <p class="text-[10px] text-white/30 uppercase tracking-tighter">Tata Consultancy</p>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="px-8 py-6 font-mono text-sm tabular-nums price-cell">3,892.40</td>
+                            <td class="px-8 py-6 text-sm font-bold text-emerald-500">+2.10%</td>
+                            <td class="px-8 py-6 text-sm text-white/40">4.1M</td>
+                            <td class="px-8 py-6 text-right">
+                                <div class="inline-block w-16 h-6"><canvas id="mini-chart-tcs"></canvas></div>
+                            </td>
+                        </tr>
+                        <tr class="stock-row group cursor-pointer">
+                            <td class="px-8 py-6">
+                                <div class="flex items-center gap-4">
+                                    <div class="w-8 h-8 rounded-lg bg-emerald-500/10 flex items-center justify-center text-emerald-400 font-bold text-xs">I</div>
+                                    <div>
+                                        <p class="font-bold text-sm">INFY</p>
+                                        <p class="text-[10px] text-white/30 uppercase tracking-tighter">Infosys Ltd</p>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="px-8 py-6 font-mono text-sm tabular-nums price-cell">1,420.50</td>
+                            <td class="px-8 py-6 text-sm font-bold text-emerald-500">+0.65%</td>
+                            <td class="px-8 py-6 text-sm text-white/40">6.8M</td>
+                            <td class="px-8 py-6 text-right">
+                                <div class="inline-block w-16 h-6"><canvas id="mini-chart-infy"></canvas></div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </main>
+
+        <!-- Right Sidebar (News / Alerts) -->
+        <aside class="flex flex-col gap-6">
+            <div class="glass p-8 rounded-[2rem] border-white/5 flex-grow overflow-y-auto">
+                <h3 class="text-[10px] font-black tracking-[0.2em] text-white/30 uppercase mb-8">Intelligence Feed</h3>
+                <div class="space-y-8">
+                    <div class="space-y-2">
+                        <span class="text-[10px] font-bold text-emerald-500 uppercase tracking-widest">Market Alert • Just Now</span>
+                        <p class="text-sm font-bold leading-snug">RBI MPC meeting minutes show hawkish stance on inflation.</p>
+                        <p class="text-[11px] text-white/30 font-light">Impact: High Volatility Expected in Bank Nifty.</p>
+                    </div>
+                    <div class="space-y-2">
+                        <span class="text-[10px] font-bold text-cyber uppercase tracking-widest">Stock News • 12m ago</span>
+                        <p class="text-sm font-bold leading-snug">Reliance partners with NVIDIA for AI infrastructure in India.</p>
+                        <p class="text-[11px] text-white/30 font-light">Impact: Positive sentiment for RELIANCE.</p>
+                    </div>
+                    <div class="space-y-2 opacity-50">
+                        <span class="text-[10px] font-bold text-white/30 uppercase tracking-widest">Economic • 1h ago</span>
+                        <p class="text-sm font-bold leading-snug">India's GST collection for April hits record high of ₹2.1L Cr.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="glass p-8 rounded-[2rem] border-white/5 bg-emerald-500/5">
+                <div class="flex items-center gap-3 mb-4">
+                    <i data-lucide="shield-check" class="text-emerald-500 w-5 h-5"></i>
+                    <h4 class="text-xs font-black tracking-widest uppercase">Institutional Guard</h4>
+                </div>
+                <p class="text-[11px] text-white/40 font-light mb-6">Real-time surveillance active. Your trades are protected by Alpha-Security v4.</p>
+                <button class="w-full py-3 rounded-xl bg-white/5 border border-white/10 text-[10px] font-black tracking-widest uppercase hover:bg-white/10 transition-all">Audit Logs</button>
+            </div>
+        </aside>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        lucide.createIcons();
+
+        // Mini Charts
+        function createMiniChart(id, color) {
+            const ctx = document.getElementById(id).getContext('2d');
+            return new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: [1,2,3,4,5,6,7,8],
+                    datasets: [{
+                        data: Array.from({length: 8}, () => Math.random() * 100),
+                        borderColor: color,
+                        borderWidth: 1.5,
+                        pointRadius: 0,
+                        tension: 0.4,
+                        fill: false
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { x: { display: false }, y: { display: false } }
+                }
+            });
+        }
+
+        createMiniChart('mini-chart-reliance', '#10B981');
+        createMiniChart('mini-chart-hdfc', '#EF4444');
+        createMiniChart('mini-chart-tcs', '#10B981');
+        createMiniChart('mini-chart-infy', '#10B981');
+
+        // Search Filter Logic
+        document.getElementById('assetSearch').addEventListener('input', (e) => {
+            const term = e.target.value.toLowerCase();
+            const rows = document.querySelectorAll('.stock-row');
+            rows.forEach(row => {
+                const text = row.innerText.toLowerCase();
+                row.style.display = text.includes(term) ? 'table-row' : 'none';
+            });
+        });
+
+        // Price Update Simulation
+        setInterval(() => {
+            const cells = document.querySelectorAll('.price-cell');
+            cells.forEach(cell => {
+                const current = parseFloat(cell.innerText.replace(/,/g, ''));
+                const change = (Math.random() - 0.5) * 2;
+                cell.innerText = (current + change).toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+            });
+        }, 1500);
+    </script>
+</body>
+</html>
