@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Watchlist | Alpha-Terminal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        obsidian: '#050505',
+                        emerald: { 500: '#10B981', 600: '#059669' },
+                        crimson: '#EF4444',
+                        cyberBlue: '#3B82F6',
+                    },
+                    fontFamily: {
+                        inter: ['Inter', 'sans-serif'],
+                        syncopate: ['Syncopate', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Syncopate:wght@400;700&display=swap');
+        :root { --obsidian: #050505; --emerald: #10B981; --crimson: #EF4444; --cyber-blue: #3B82F6; }
+        body { font-family: 'Inter', sans-serif; background: var(--obsidian); color: white; overflow-x: hidden; }
+        .mesh-gradient {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1;
+            background: radial-gradient(circle at 20% 30%, rgba(59, 130, 246, 0.1) 0%, transparent 40%),
+                        radial-gradient(circle at 80% 20%, rgba(16, 185, 129, 0.08) 0%, transparent 40%);
+            filter: blur(100px);
+        }
+        .glass { background: rgba(255, 255, 255, 0.02); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.08); }
+        .glass-card { background: rgba(255, 255, 255, 0.03); backdrop-filter: blur(16px); border: 1px solid rgba(255, 255, 255, 0.1); transition: all 0.3s ease; }
+        .glass-card:hover { transform: translateY(-4px); border-color: rgba(16, 185, 129, 0.3); background: rgba(255, 255, 255, 0.05); }
+        .btn-primary { background: var(--emerald); color: black; box-shadow: 0 0 20px rgba(16, 185, 129, 0.3); }
+        .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 0 30px rgba(16, 185, 129, 0.5); }
+    </style>
+</head>
+<body class="bg-obsidian min-h-screen">
+    <div class="mesh-gradient"></div>
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 glass border-b border-white/5">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <a href="index.html" class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-emerald-500 rounded-xl flex items-center justify-center">
+                        <i data-lucide="activity" class="text-black w-6 h-6"></i>
+                    </div>
+                    <span class="font-syncopate font-bold text-2xl tracking-tighter">ALPHA<span class="text-emerald-500">-</span>TERMINAL</span>
+                </a>
+                <div class="hidden md:flex items-center space-x-10 text-[10px] font-black tracking-widest text-gray-400">
+                    <a href="index.html#market" class="hover:text-white transition-colors">MARKET</a>
+                    <a href="#" class="text-white border-b-2 border-emerald-500 pb-1">WATCHLIST</a>
+                    <a href="analytics.html" class="hover:text-white transition-colors">ANALYTICS</a>
+                    <a href="index.html#pricing" class="hover:text-white transition-colors">PRICING</a>
+                </div>
+                <a href="analytics.html" class="btn-primary px-6 py-3 rounded-xl text-xs font-black tracking-widest">
+                    LAUNCH TERMINAL
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="pt-40 pb-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-8 mb-12">
+            <div>
+                <h1 class="font-syncopate text-4xl font-bold mb-2 tracking-tighter">OPERATIONAL <span class="text-emerald-500">MATRIX</span></h1>
+                <p class="text-gray-400 font-light">Surveillance of high-liquidity assets across Indian markets.</p>
+            </div>
+            <div class="flex items-center gap-4 w-full md:w-auto">
+                <div class="relative flex-grow md:w-80">
+                    <i data-lucide="search" class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 w-4 h-4"></i>
+                    <input type="text" id="asset-search" placeholder="SEARCH TICKER..." class="w-full bg-white/5 border border-white/10 rounded-xl py-3 pl-12 pr-4 text-xs font-black tracking-widest focus:outline-none focus:border-emerald-500/50 transition-all">
+                </div>
+                <button class="glass p-3 rounded-xl hover:bg-white/5 transition-all text-gray-400">
+                    <i data-lucide="sliders-horizontal" class="w-5 h-5"></i>
+                </button>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="watchlist-grid">
+            <!-- Data will be populated via JS -->
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        lucide.createIcons();
+
+        const assets = [
+            { symbol: 'RELIANCE', name: 'Reliance Industries', price: 2945.30, change: 1.45, category: 'Energy' },
+            { symbol: 'HDFC BANK', name: 'HDFC Bank Ltd', price: 1532.15, change: -0.82, category: 'Banking' },
+            { symbol: 'TCS', name: 'Tata Consultancy', price: 3892.40, change: 2.10, category: 'IT' },
+            { symbol: 'INFY', name: 'Infosys Ltd', price: 1420.50, change: 0.45, category: 'IT' },
+            { symbol: 'ICICI BANK', name: 'ICICI Bank Ltd', price: 1085.20, change: 1.12, category: 'Banking' },
+            { symbol: 'BHARTIARTL', name: 'Bharti Airtel', price: 1210.35, change: -0.15, category: 'Telecom' },
+            { symbol: 'SBI', name: 'State Bank of India', price: 765.40, change: 0.95, category: 'Banking' },
+            { symbol: 'LT', name: 'Larsen & Toubro', price: 3450.00, change: -1.25, category: 'Construction' },
+            { symbol: 'ITC', name: 'ITC Limited', price: 432.10, change: 0.30, category: 'FMCG' }
+        ];
+
+        function createAssetCard(asset) {
+            const isUp = asset.change >= 0;
+            const color = isUp ? '#10B981' : '#EF4444';
+            const cardId = `sparkline-${asset.symbol.replace(' ', '-')}`;
+
+            return `
+                <div class="glass-card p-8 rounded-[2rem] asset-card" data-symbol="${asset.symbol}">
+                    <div class="flex justify-between items-start mb-8">
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 rounded-2xl bg-white/5 flex items-center justify-center text-gray-400 border border-white/10">
+                                <span class="font-black text-xs">${asset.symbol[0]}</span>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-xl tracking-tight">${asset.symbol}</h4>
+                                <p class="text-[10px] text-gray-500 font-black tracking-widest uppercase">${asset.name}</p>
+                            </div>
+                        </div>
+                        <i data-lucide="star" class="w-5 h-5 text-gray-600 hover:text-emerald-500 cursor-pointer"></i>
+                    </div>
+                    <div class="flex justify-between items-end">
+                        <div class="space-y-1">
+                            <p class="text-3xl font-bold tracking-tighter price-val">₹${asset.price.toLocaleString('en-IN', {minimumFractionDigits: 2})}</p>
+                            <p class="${isUp ? 'text-emerald-500' : 'text-crimson'} text-sm font-bold change-val">
+                                ${isUp ? '+' : ''}${asset.change}%
+                            </p>
+                        </div>
+                        <div class="h-16 w-32 opacity-40">
+                            <canvas id="${cardId}"></canvas>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        const grid = document.getElementById('watchlist-grid');
+        grid.innerHTML = assets.map(asset => createAssetCard(asset)).join('');
+        lucide.createIcons();
+
+        // Initialize Sparklines
+        assets.forEach(asset => {
+            const cardId = `sparkline-${asset.symbol.replace(' ', '-')}`;
+            const ctx = document.getElementById(cardId).getContext('2d');
+            const data = Array.from({length: 15}, () => Math.random() * 100);
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: Array.from({length: 15}, (_, i) => i),
+                    datasets: [{
+                        data: data,
+                        borderColor: asset.change >= 0 ? '#10B981' : '#EF4444',
+                        borderWidth: 2,
+                        pointRadius: 0,
+                        tension: 0.4,
+                        fill: false
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { x: { display: false }, y: { display: false } }
+                }
+            });
+        });
+
+        // Live Simulation for Watchlist
+        setInterval(() => {
+            const cards = document.querySelectorAll('.asset-card');
+            cards.forEach(card => {
+                const priceEl = card.querySelector('.price-val');
+                const changeEl = card.querySelector('.change-val');
+                let price = parseFloat(priceEl.innerText.replace(/[₹,]/g, ''));
+                const jitter = (Math.random() - 0.5) * 5;
+                price += jitter;
+                priceEl.innerText = `₹${price.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+            });
+        }, 2000);
+
+        // Search Filter
+        document.getElementById('asset-search').addEventListener('input', (e) => {
+            const term = e.target.value.toUpperCase();
+            document.querySelectorAll('.asset-card').forEach(card => {
+                const symbol = card.dataset.symbol;
+                card.style.display = symbol.includes(term) ? 'block' : 'none';
+            });
+        });
+    </script>
+</body>
+</html>
